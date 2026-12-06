@@ -1,0 +1,5 @@
+.git
+storage/uploads/*
+storage/backups/*
+.env
+*.log

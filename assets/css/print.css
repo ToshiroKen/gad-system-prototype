@@ -1,0 +1,40 @@
+/* Print Stylesheet for Official City Government of Legazpi GAD Reports */
+@page {
+  size: landscape;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px !important;
+  }
+  .no-print, .sidebar, .topbar, .app-footer, .toast-container {
+    display: none !important;
+  }
+  .app-shell, .main-area, .page-content {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .card, .printable-report {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .table-wrap {
+    overflow: visible !important;
+    border: none !important;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid #94a3b8 !important;
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+  .data-table th {
+    background: #e2e8f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
