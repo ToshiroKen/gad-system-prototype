@@ -301,6 +301,70 @@ function sample_subcategories(): array
     return $rows;
 }
 
+function is_round(int $count): bool
+{
+    return $count > 100 && $count % 100 === 0;
+}
+
+/**
+ * Nudges a round count (or, when only the total is round, the largest count) by one person at a time
+ * until neither a count nor their total ends in 00 above 100. $direction -1 never raises a count.
+ *
+ * @param array{0: int, 1: int, 2: int} $counts
+ * @return array{0: int, 1: int, 2: int}
+ */
+function settle_counts(array $counts, int $direction = 1): array
+{
+    for ($attempt = 0; $attempt < 6; $attempt++) {
+        $offendingCounts = array_filter($counts, 'is_round');
+        if ($offendingCounts === [] && !is_round(array_sum($counts))) {
+            return $counts;
+        }
+        $counts[$offendingCounts === [] ? array_search(max($counts), $counts, true) : array_key_first($offendingCounts)] += $direction;
+    }
+    throw new RuntimeException('Cannot settle counts: ' . implode(',', $counts));
+}
+
+/**
+ * Keeps age-group counts, and their totals across sexes, off round numbers by moving single
+ * people between children, adults and seniors of one sex. Total evacuees per sex never change.
+ */
+function balance_age_rows(array $perSex): array
+{
+    $offends = static function (array $sexes): bool {
+        foreach (['children', 'adults', 'seniors'] as $part) {
+            $column = array_column($sexes, $part);
+            if (array_filter([...$column, array_sum($column)], 'is_round') !== []) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    for ($radius = 0; $radius <= 4; $radius++) {
+        foreach ([1, 0] as $target) {
+            for ($toChildren = -$radius; $toChildren <= $radius; $toChildren++) {
+                for ($toSeniors = -$radius; $toSeniors <= $radius; $toSeniors++) {
+                    if (max(abs($toChildren), abs($toSeniors)) !== $radius) {
+                        continue;
+                    }
+                    $candidate = $perSex;
+                    $candidate[$target]['children'] += $toChildren;
+                    $candidate[$target]['seniors'] += $toSeniors;
+                    $candidate[$target]['adults'] -= $toChildren + $toSeniors;
+                    if (min($candidate[$target]['children'], $candidate[$target]['adults'], $candidate[$target]['seniors']) < 0) {
+                        continue;
+                    }
+                    if (!$offends($candidate)) {
+                        return $candidate;
+                    }
+                }
+            }
+        }
+    }
+    throw new RuntimeException('Cannot balance age rows');
+}
+
 /** Keeps a count from ending in 00 when it is over 100; $direction -1 never raises it. */
 function unround(int $count, int $direction = 1): int
 {
@@ -528,15 +592,12 @@ function sample_gad_records(array $barangays, array $subcategories, array $batch
             $rule = $rules[$subcategory['name']]
                 ?? throw new RuntimeException("No record rule for subcategory '{$subcategory['name']}'");
             $total = cell_total($rule, $profiles[$barangay['id']]);
-            $current = array_map(
-                static fn (int $count): int => unround($count),
-                split_sexes($total, $subcategory['sex_mode'], $rule[2])
-            );
+            $current = settle_counts(split_sexes($total, $subcategory['sex_mode'], $rule[2]));
             $factor = mt_rand(940, 1000) / 1000;
-            $previous = array_map(
-                static fn (int $count): int => unround((int)round($count * $factor), -1),
+            $previous = settle_counts(array_map(
+                static fn (int $count): int => (int)round($count * $factor),
                 $current
-            );
+            ), -1);
 
             foreach ([2025 => $previous, 2026 => $current] as $year => [$male, $female, $nonBinary]) {
                 $link = $links["{$codeByCategoryId[$subcategory['category_id']]}|{$year}"] ?? null;
@@ -691,10 +752,7 @@ function sample_drrm_records(array $definitions, array $barangays, array $batche
         foreach ($event['barangays'] as $barangayId) {
             $pop = $profiles[$barangayId]['pop'];
             $evacuees = (int)round($pop * mt_rand($event['rate'][0], $event['rate'][1]) / 1000);
-            $totals = array_map(
-                static fn (int $count): int => unround($count),
-                split_sexes($evacuees, 'mfn', 0.52)
-            );
+            $totals = settle_counts(split_sexes($evacuees, 'mfn', 0.52));
             $childShare = mt_rand(26, 36) / 100;
             $seniorShare = mt_rand(6, 12) / 100;
 
@@ -708,8 +766,12 @@ function sample_drrm_records(array $definitions, array $barangays, array $batche
                     'children' => $children,
                     'adults' => $adults,
                     'seniors' => $seniors,
-                    'pwd' => unround((int)round($count * mt_rand(10, 30) / 1000)),
+                    'pwd' => (int)round($count * mt_rand(10, 30) / 1000),
                 ];
+            }
+            $perSex = balance_age_rows($perSex);
+            foreach (settle_counts(array_column($perSex, 'pwd')) as $index => $pwd) {
+                $perSex[$index]['pwd'] = $pwd;
             }
             $evacueeHouseholds = (int)ceil(array_sum($totals) / 4.2);
 
@@ -727,10 +789,7 @@ function sample_drrm_records(array $definitions, array $barangays, array $batche
             ];
             foreach ($relief as $name => $share) {
                 $households = min($evacueeHouseholds, (int)round($evacueeHouseholds * $share * mt_rand(90, 110) / 100));
-                $values[$name] = array_map(
-                    static fn (int $count): int => unround($count, -1),
-                    split_sexes($households, 'hh_head', 0.3)
-                );
+                $values[$name] = settle_counts(split_sexes($households, 'hh_head', 0.3), -1);
             }
 
             foreach ($indicators as $indicator) {

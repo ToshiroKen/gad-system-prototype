@@ -132,12 +132,23 @@ function check_record_realism(PDO $pdo): void
     ");
 
     foreach (['gad_records', 'drrm_records'] as $table) {
+        $shownColumns = [...$sexColumns, 'total_count'];
         $roundTest = implode(' OR ', array_map(
             static fn (string $column): string => "({$column} > 100 AND {$column} % 100 = 0)",
-            $sexColumns
+            $shownColumns
         ));
         expect_no_rows($pdo, "round number in {$table}", "SELECT id FROM {$table} WHERE {$roundTest} LIMIT 1");
+
+        $negativeTest = implode(' OR ', array_map(
+            static fn (string $column): string => "{$column} < 0",
+            $shownColumns
+        ));
+        expect_no_rows($pdo, "negative count in {$table}", "SELECT id FROM {$table} WHERE {$negativeTest} LIMIT 1");
     }
+    expect_no_rows($pdo, 'negative count in internal_office_records', '
+        SELECT id FROM internal_office_records
+        WHERE grand_male < 0 OR grand_female < 0 OR grand_nb < 0 OR grand_total < 0 LIMIT 1
+    ');
 
     expect_no_rows($pdo, 'drrm indicators per barangay event', "
         SELECT event_id, barangay_id FROM drrm_records GROUP BY event_id, barangay_id
