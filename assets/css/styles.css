@@ -486,6 +486,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
 }
 .card-header h3 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
 .card-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.card-sub code { overflow-wrap: anywhere; }
 
 /* one dark work panel per page (DRRM active event) */
 .card.card-dark { background: #15181b; color: #ffffff; border-radius: 36px; box-shadow: var(--shadow-object); }

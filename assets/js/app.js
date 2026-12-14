@@ -133,7 +133,7 @@ function renderStackedBarChart(containerId, items) {
   const labelW = narrow ? Math.round(containerW * 0.34) : 175;
   const barAreaW = narrow ? containerW - labelW - valW - 4 : 255;
   const width = narrow ? containerW : labelW + barAreaW + valW;
-  const maxLabelChars = narrow ? Math.max(6, Math.floor((labelW - 6) / 6.4)) : 26;
+  const maxLabelChars = narrow ? Math.max(6, Math.floor((labelW - 6) / 7.5)) : 26;
   const height = items.length * rowH + 10;
   const ink = cssVar('--ink', '#152230');
   const inkTotal = cssVar('--ink', '#0f3d5e');
