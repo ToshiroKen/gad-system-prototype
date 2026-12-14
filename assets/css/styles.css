@@ -969,10 +969,6 @@ html:has(.modal-backdrop:not(.hidden)) { overflow: hidden; }
   .summary-strip > div:last-child:nth-child(odd) { grid-column: auto; }
 }
 
-@media (max-width: 899px) {
-  .chart-box svg[role="img"] { min-width: 500px; }
-}
-
 /* ---------------- Desktop shell (900px and up) ---------------- */
 @media (min-width: 900px) {
   .app-shell { display: flex; gap: 28px; padding: 20px; }

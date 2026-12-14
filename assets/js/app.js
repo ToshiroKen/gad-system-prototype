@@ -111,6 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+const NARROW_CHART_PX = 480;
+
 /**
  * Pure-SVG Horizontal Stacked Bar Chart
  * items: [{ label, male, female, nb }]
@@ -125,10 +127,13 @@ function renderStackedBarChart(containerId, items) {
 
   const maxTotal = Math.max(1, ...items.map(i => (Number(i.male) + Number(i.female) + Number(i.nb))));
   const rowH = 30;
-  const labelW = 175;
-  const barAreaW = 255;
-  const valW = 70;
-  const width = labelW + barAreaW + valW;
+  const containerW = el.clientWidth;
+  const narrow = containerW > 0 && containerW < NARROW_CHART_PX;
+  const valW = narrow ? 44 : 70;
+  const labelW = narrow ? Math.round(containerW * 0.34) : 175;
+  const barAreaW = narrow ? containerW - labelW - valW - 4 : 255;
+  const width = narrow ? containerW : labelW + barAreaW + valW;
+  const maxLabelChars = narrow ? Math.max(6, Math.floor((labelW - 6) / 6.4)) : 26;
   const height = items.length * rowH + 10;
   const ink = cssVar('--ink', '#152230');
   const inkTotal = cssVar('--ink', '#0f3d5e');
@@ -146,7 +151,7 @@ function renderStackedBarChart(containerId, items) {
     const fW = (f / maxTotal) * barAreaW;
     const nW = (n / maxTotal) * barAreaW;
 
-    const shortLabel = item.label.length > 26 ? item.label.slice(0, 25) + '…' : item.label;
+    const shortLabel = item.label.length > maxLabelChars ? item.label.slice(0, maxLabelChars - 1) + '…' : item.label;
     svg += `<text x="0" y="${y + 15}" font-size="12" fill="${ink}">${escapeHtml(shortLabel)}</text>`;
     svg += `<rect x="${labelW}" y="${y + 3}" width="${barAreaW}" height="16" rx="3" fill="${track}"/>`;
 
@@ -162,7 +167,8 @@ function renderStackedBarChart(containerId, items) {
     if (nW > 0) {
       svg += `<rect x="${curX}" y="${y + 3}" width="${nW.toFixed(1)}" height="16" fill="${SEX_COLORS.nb}" stroke="${ink}" stroke-width="1"><title>${escapeHtml(item.label)} — Non-Binary: ${fmtNum(n)}</title></rect>`;
     }
-    svg += `<text x="${labelW + barAreaW + 8}" y="${y + 15}" font-size="12" font-weight="500" fill="${inkTotal}">${fmtNum(tot)}</text>`;
+    const valX = narrow ? width - 2 : labelW + barAreaW + 8;
+    svg += `<text x="${valX}" y="${y + 15}" font-size="12" font-weight="500" fill="${inkTotal}"${narrow ? ' text-anchor="end"' : ''}>${fmtNum(tot)}</text>`;
   });
   svg += '</svg>';
   svg += `

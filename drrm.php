@@ -64,7 +64,7 @@ render_layout_start('DRRM Module — Disaster Risk Reduction & Management', 'drr
 </section>
 
 <!-- Indicator Breakdown Chart & Table -->
-<section class="grid-2">
+<section class="grid-2 grid-hug">
   <article class="card">
     <div class="card-header">
       <div>
