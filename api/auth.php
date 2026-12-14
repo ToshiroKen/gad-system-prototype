@@ -68,7 +68,7 @@ if ($method === 'POST') {
         ];
         $_SESSION['user'] = $sessionUser;
 
-        $pdo->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
+        $pdo->prepare('UPDATE users SET last_login_at = ' . db_now_sql() . ' WHERE id = ?')->execute([$user['id']]);
         log_audit('LOGIN_SUCCESS', 'auth', 'User logged in (' . $user['role'] . ')', $sessionUser);
 
         json_response([

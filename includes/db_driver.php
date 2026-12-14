@@ -55,6 +55,15 @@ function db_upsert_clause(array $conflictCols, array $updateCols): string
     return " ON CONFLICT({$conflict}) DO UPDATE SET " . implode(', ', $assignments);
 }
 
+/**
+ * SQL fragment for "now". MySQL keeps its own NOW(); SQLite has no NOW() and
+ * stores Manila time (UTC+8, no DST) to match its column defaults.
+ */
+function db_now_sql(): string
+{
+    return db_driver() === 'mysql' ? 'NOW()' : "datetime('now','+8 hours')";
+}
+
 /** Turns foreign key enforcement on or off. Call outside a transaction. */
 function db_fk_checks(PDO $pdo, bool $on): void
 {

@@ -4,27 +4,30 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/template_registry.php';
 
+const DRRM_RECORD_CONFLICT_COLS = ['event_id', 'barangay_id', 'indicator_name'];
+const DRRM_RECORD_UPDATE_COLS = ['indicator_group', 'male_count', 'female_count', 'non_binary_count', 'encoded_by'];
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $pdo = get_db();
 
 if ($method === 'GET') {
     require_login(true);
 
-    $events = $pdo->query('
+    $events = $pdo->query("
         SELECT e.*,
                u.full_name AS created_by_name,
-               COALESCE(SUM(CASE WHEN r.indicator_name = "Total Evacuees" THEN r.male_count ELSE 0 END), 0) AS evac_male,
-               COALESCE(SUM(CASE WHEN r.indicator_name = "Total Evacuees" THEN r.female_count ELSE 0 END), 0) AS evac_female,
-               COALESCE(SUM(CASE WHEN r.indicator_name = "Total Evacuees" THEN r.non_binary_count ELSE 0 END), 0) AS evac_nb,
-               COALESCE(SUM(CASE WHEN r.indicator_name = "Total Evacuees" THEN r.total_count ELSE 0 END), 0) AS evac_total,
-               COALESCE(SUM(CASE WHEN r.indicator_group = "RELIEF & RECOVERY (BY HH HEAD SEX)" THEN r.total_count ELSE 0 END), 0) AS relief_total,
+               COALESCE(SUM(CASE WHEN r.indicator_name = 'Total Evacuees' THEN r.male_count ELSE 0 END), 0) AS evac_male,
+               COALESCE(SUM(CASE WHEN r.indicator_name = 'Total Evacuees' THEN r.female_count ELSE 0 END), 0) AS evac_female,
+               COALESCE(SUM(CASE WHEN r.indicator_name = 'Total Evacuees' THEN r.non_binary_count ELSE 0 END), 0) AS evac_nb,
+               COALESCE(SUM(CASE WHEN r.indicator_name = 'Total Evacuees' THEN r.total_count ELSE 0 END), 0) AS evac_total,
+               COALESCE(SUM(CASE WHEN r.indicator_group = 'RELIEF & RECOVERY (BY HH HEAD SEX)' THEN r.total_count ELSE 0 END), 0) AS relief_total,
                COUNT(DISTINCT r.barangay_id) AS affected_barangays
         FROM drrm_events e
         LEFT JOIN users u ON u.id = e.created_by
         LEFT JOIN drrm_records r ON r.event_id = e.id
         GROUP BY e.id
         ORDER BY e.disaster_date DESC, e.id DESC
-    ')->fetchAll();
+    ")->fetchAll();
 
     $eventId = (int)($_GET['event_id'] ?? 0);
     if ($eventId <= 0 && !empty($events)) {
@@ -190,13 +193,7 @@ if ($method === 'POST') {
         $stmt = $pdo->prepare('
             INSERT INTO drrm_records (event_id, barangay_id, indicator_group, indicator_name, male_count, female_count, non_binary_count, encoded_by)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                indicator_group = VALUES(indicator_group),
-                male_count = VALUES(male_count),
-                female_count = VALUES(female_count),
-                non_binary_count = VALUES(non_binary_count),
-                encoded_by = VALUES(encoded_by)
-        ');
+        ' . db_upsert_clause(DRRM_RECORD_CONFLICT_COLS, DRRM_RECORD_UPDATE_COLS));
         $stmt->execute([$eventId, $barangayId, $validInd['group'], $validInd['name'], $male, $female, $nb, $user['id']]);
         log_audit('UPSERT_DRRM_RECORD', 'drrm', "Saved DRRM record event={$eventId}, brgy={$barangayId}, ind={$indicatorName}", $user);
         json_response(['ok' => true, 'message' => 'DRRM barangay record updated.']);
@@ -218,13 +215,7 @@ if ($method === 'POST') {
             $stmt = $pdo->prepare('
                 INSERT INTO drrm_records (event_id, barangay_id, indicator_group, indicator_name, male_count, female_count, non_binary_count, encoded_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    indicator_group = VALUES(indicator_group),
-                    male_count = VALUES(male_count),
-                    female_count = VALUES(female_count),
-                    non_binary_count = VALUES(non_binary_count),
-                    encoded_by = VALUES(encoded_by)
-            ');
+            ' . db_upsert_clause(DRRM_RECORD_CONFLICT_COLS, DRRM_RECORD_UPDATE_COLS));
             foreach ($items as $indName => $vals) {
                 if (!isset($indMap[$indName])) {
                     continue;

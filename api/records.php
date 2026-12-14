@@ -155,13 +155,10 @@ if ($method === 'POST') {
     $upsert = $pdo->prepare('
         INSERT INTO gad_records (barangay_id, subcategory_id, calendar_year, reporting_period, male_count, female_count, non_binary_count, encoded_by, remarks)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE
-            male_count = VALUES(male_count),
-            female_count = VALUES(female_count),
-            non_binary_count = VALUES(non_binary_count),
-            encoded_by = VALUES(encoded_by),
-            remarks = VALUES(remarks)
-    ');
+    ' . db_upsert_clause(
+        ['barangay_id', 'subcategory_id', 'calendar_year', 'reporting_period'],
+        ['male_count', 'female_count', 'non_binary_count', 'encoded_by', 'remarks']
+    ));
     $upsert->execute([$barangayId, $subcategoryId, $year, $period, $male, $female, $nb, $user['id'], $remarks]);
 
     log_audit('UPSERT_RECORD', 'repository', "Saved record for brgy_id={$barangayId}, subcat_id={$subcategoryId}, year={$year}", $user);

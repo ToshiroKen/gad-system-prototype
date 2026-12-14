@@ -33,7 +33,7 @@ if ($method === 'GET') {
 
     if ($action === 'download_sql') {
         $tables = ['upload_batches', 'gad_records', 'drrm_events', 'drrm_records', 'internal_office_records', 'audit_logs'];
-        $sql = "-- Legazpi GAD System Data Backup\n-- Generated: " . date('Y-m-d H:i:s') . "\n\nUSE `" . DB_NAME . "`;\nSET FOREIGN_KEY_CHECKS = 0;\n\n";
+        $sql = "-- Legazpi GAD System Data Backup (MySQL import format)\n-- Generated: " . date('Y-m-d H:i:s') . "\n\nUSE `" . DB_NAME . "`;\nSET FOREIGN_KEY_CHECKS = 0;\n\n";
         foreach ($tables as $tbl) {
             $rows = $pdo->query("SELECT * FROM `{$tbl}`")->fetchAll();
             $sql .= "-- Table: {$tbl} (" . count($rows) . " rows)\n";
@@ -107,7 +107,7 @@ if ($method === 'POST') {
 
                 // Reset auto-increment counters cleanly outside transaction
                 foreach (['gad_records', 'drrm_records', 'drrm_events', 'internal_office_records', 'upload_batches'] as $tbl) {
-                    $pdo->exec("ALTER TABLE `{$tbl}` AUTO_INCREMENT = 1");
+                    db_reset_autoincrement($pdo, $tbl);
                 }
 
                 $summary = 'Cleared sample data for client handover (' . json_encode($deletedCounts) . '); preserved 40 barangays, 25 departments, categories, and admin account.';
@@ -137,9 +137,9 @@ if ($method === 'POST') {
         json_error('Invalid backup JSON format.', 422);
     }
 
+    db_fk_checks($pdo, false);
     $pdo->beginTransaction();
     try {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
         $restored = 0;
 
         if (!empty($data['tables']['drrm_events'])) {
@@ -179,13 +179,15 @@ if ($method === 'POST') {
             }
         }
 
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         $pdo->commit();
+        db_fk_checks($pdo, true);
         log_audit('RESTORE_JSON', 'backup', "Restored {$restored} rows from JSON backup", $admin);
         json_response(['ok' => true, 'restored_rows' => $restored, 'message' => "Backup restored successfully ({$restored} records)."]);
     } catch (Throwable $e) {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        db_fk_checks($pdo, true);
         json_error('Restore failed: ' . $e->getMessage(), 500);
     }
 }

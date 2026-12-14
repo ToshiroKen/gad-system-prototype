@@ -86,8 +86,6 @@ function json_db_connect(PDO $pdo): PDO
 {
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 5000');
-    // Interim: api/auth.php still calls MySQL NOW() until the SQL port replaces it with db_now_sql().
-    $pdo->sqliteCreateFunction('NOW', static fn (): string => gmdate('Y-m-d H:i:s', time() + 8 * 3600), 0);
     return $pdo;
 }
 
