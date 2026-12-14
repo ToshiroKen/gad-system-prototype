@@ -122,7 +122,7 @@ Purpose: the eight indicators from `includes/template_registry.php` for every ba
 | `batch_id`, `encoded_by` | integer or null |
 | `created_at`, `updated_at` | datetime string |
 
-Example: `{"id":1,"event_id":1,"barangay_id":11,"indicator_group":"DISASTER EVACUATION (SADD)","indicator_name":"Total Evacuees","male_count":346,"female_count":371,"non_binary_count":21,"total_count":738,"batch_id":5,"encoded_by":2,"created_at":"2026-11-03 11:20:36","updated_at":"2026-11-03 11:20:36"}`
+Example: `{"id":1,"event_id":1,"barangay_id":11,"indicator_group":"DISASTER EVACUATION (SADD)","indicator_name":"Total Evacuees","male_count":397,"female_count":437,"non_binary_count":12,"total_count":846,"batch_id":5,"encoded_by":2,"created_at":"2026-11-03 11:20:36","updated_at":"2026-11-03 11:20:36"}`
 
 ## `internal_office_records.json` (50 rows)
 
@@ -136,7 +136,7 @@ Purpose: the personnel complement of the 25 departments for 2025 and 2026, by em
 | `grand_male`, `grand_female`, `grand_nb`, `grand_total` | integer |
 | `batch_id`, `encoded_by` | integer or null |
 
-Example: `{"id":2,"department_id":1,"calendar_year":2026,"reporting_period":"Annual","perm_male":17,"perm_female":20,"perm_nb":0,"coterm_male":2,"coterm_female":3,"coterm_nb":0,"elective_male":1,"elective_female":0,"elective_nb":0,"jo_male":4,"jo_female":5,"jo_nb":0,"cos_male":3,"cos_female":3,"cos_nb":0,"grand_male":27,"grand_female":31,"grand_nb":0,"grand_total":58,"batch_id":4,"encoded_by":1,"remarks":null,"created_at":"2026-10-20 16:12:44","updated_at":"2026-10-20 16:12:44"}`
+Example: `{"id":2,"department_id":1,"calendar_year":2026,"reporting_period":"Annual","perm_male":19,"perm_female":19,"perm_nb":0,"coterm_male":1,"coterm_female":1,"coterm_nb":0,"elective_male":1,"elective_female":0,"elective_nb":0,"jo_male":4,"jo_female":4,"jo_nb":0,"cos_male":3,"cos_female":3,"cos_nb":0,"grand_male":28,"grand_female":27,"grand_nb":0,"grand_total":55,"batch_id":4,"encoded_by":1,"remarks":null,"created_at":"2026-10-20 16:12:44","updated_at":"2026-10-20 16:12:44"}`
 
 ## `audit_logs.json` (30 rows)
 

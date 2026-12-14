@@ -576,9 +576,8 @@ function batch_links(array $batches): array
     return $links;
 }
 
-function sample_gad_records(array $barangays, array $subcategories, array $batches): array
+function sample_gad_records(array $barangays, array $profiles, array $subcategories, array $batches): array
 {
-    $profiles = barangay_profiles($barangays);
     $rules = record_rules();
     $codeByCategoryId = [];
     foreach (category_definitions() as $index => $definition) {
@@ -736,9 +735,8 @@ function settle_age_parts(int $children, int $adults, int $seniors): array
     return [$children, $adults, $seniors];
 }
 
-function sample_drrm_records(array $definitions, array $barangays, array $batches): array
+function sample_drrm_records(array $definitions, array $profiles, array $batches): array
 {
-    $profiles = barangay_profiles($barangays);
     $indicators = get_drrm_indicators();
     $links = batch_links($batches);
     $rows = [];
@@ -967,6 +965,7 @@ function sample_tables(): array
     mt_srand(RECORD_SEED);
 
     $barangays = sample_barangays();
+    $profiles = barangay_profiles($barangays);
     $departments = sample_departments();
     $subcategories = sample_subcategories();
     $definitions = drrm_event_definitions();
@@ -980,9 +979,9 @@ function sample_tables(): array
         'gad_categories' => sample_categories(),
         'gad_subcategories' => $subcategories,
         'upload_batches' => $batches,
-        'gad_records' => sample_gad_records($barangays, $subcategories, $batches),
+        'gad_records' => sample_gad_records($barangays, $profiles, $subcategories, $batches),
         'drrm_events' => $events,
-        'drrm_records' => sample_drrm_records($definitions, $barangays, $batches),
+        'drrm_records' => sample_drrm_records($definitions, $profiles, $batches),
         'internal_office_records' => sample_internal_office_records($departments, $batches),
         'audit_logs' => sample_audit_logs($batches, $events),
     ];

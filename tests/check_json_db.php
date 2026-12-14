@@ -22,9 +22,13 @@ const EXPECTED_COUNTS = [
     'gad_records' => 6560,
     'internal_office_records' => 50,
     'drrm_events' => 5,
+    'drrm_records' => 376,
     'upload_batches' => 8,
     'audit_logs' => 30,
 ];
+
+/** Barangays each event affected; drrm_records = 8 indicators x the sum of these (47 x 8 = 376). */
+const EXPECTED_EVENT_BARANGAYS = [1 => 18, 2 => 7, 3 => 8, 4 => 8, 5 => 6];
 
 const DRRM_AGE_ROWS = "'Evacuated Children (0-17 yrs)','Evacuated Adults (18-59 yrs)','Evacuated Senior Citizens (60+ yrs)'";
 
@@ -178,6 +182,22 @@ function check_record_realism(PDO $pdo): void
         WHERE d.indicator_group = 'RELIEF & RECOVERY (BY HH HEAD SEX)' AND d.total_count > g.total_count
         LIMIT 1
     ");
+    $affected = $pdo->query('SELECT event_id, COUNT(DISTINCT barangay_id) AS barangays FROM drrm_records GROUP BY event_id ORDER BY event_id')
+        ->fetchAll(PDO::FETCH_KEY_PAIR);
+    foreach (EXPECTED_EVENT_BARANGAYS as $eventId => $expected) {
+        $actual = (int)($affected[$eventId] ?? 0);
+        if ($actual !== $expected) {
+            fail("drrm event={$eventId} barangays={$actual}");
+        }
+    }
+    expect_no_rows($pdo, 'drrm evacuees out of line with population', "
+        SELECT d.event_id, d.barangay_id FROM drrm_records d
+        JOIN gad_records g ON g.barangay_id = d.barangay_id AND g.calendar_year = 2026
+        JOIN gad_subcategories s ON s.id = g.subcategory_id AND s.name = 'Total Population'
+        WHERE d.indicator_name = 'Total Evacuees'
+          AND (d.total_count > g.total_count * 0.15 OR d.total_count < g.total_count * 0.004)
+        LIMIT 1
+    ");
     expect_no_rows($pdo, 'drrm event remarks not marked Sample', "
         SELECT id FROM drrm_events WHERE remarks NOT LIKE 'Sample:%' OR remarks IS NULL LIMIT 1
     ");
@@ -253,10 +273,6 @@ try {
     }
 
     check_record_realism($pdo);
-    $drrmRows = (int)$pdo->query('SELECT COUNT(*) FROM drrm_records')->fetchColumn();
-    if ($drrmRows === 0) {
-        fail('drrm_records=0');
-    }
 
     $badData = $work . '/data-bad';
     mkdir($badData, 0700);
@@ -281,7 +297,7 @@ try {
         . ' gad_records=' . $counts['gad_records']
         . ' internal_office_records=' . $counts['internal_office_records']
         . ' drrm_events=' . $counts['drrm_events']
-        . ' drrm_records=' . $drrmRows
+        . ' drrm_records=' . $counts['drrm_records']
         . ' upload_batches=' . $counts['upload_batches']
         . ' audit_logs=' . $counts['audit_logs']
         . ' fk_violations=0 reuse=yes fetch_assoc=yes realism=ok bad_json=rendered' . "\n";
