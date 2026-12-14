@@ -246,7 +246,7 @@ function read_csv_sheet(string $filePath): array
         $first = preg_replace('/^\xEF\xBB\xBF/', '', $first);
         rewind($handle);
     }
-    while (($data = fgetcsv($handle)) !== false) {
+    while (($data = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
         $rowCells = [];
         foreach ($data as $i => $val) {
             $v = trim((string)$val);

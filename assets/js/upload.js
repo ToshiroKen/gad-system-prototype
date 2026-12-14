@@ -140,7 +140,7 @@ async function submitUpload(mode) {
       }
 
       commitBtn.disabled = !res.ready_to_commit;
-      showToast(res.ready_to_commit ? 'Validation passed! You may now commit to MySQL.' : 'Validation found errors. Review the table below.', res.ready_to_commit ? 'success' : 'error');
+      showToast(res.ready_to_commit ? 'Validation passed! You may now commit to the repository.' : 'Validation found errors. Review the table below.', res.ready_to_commit ? 'success' : 'error');
     } else {
       showToast(res.message, 'success');
       await loadUploadMeta();

@@ -78,7 +78,7 @@ if ($type === 'internal_office') {
     $columns = ['Module / Category', 'Scope', 'Male', 'Female', 'Non-Binary', 'Total'];
 
     $stmt = $pdo->prepare('
-        SELECT CONCAT(c.code, " - ", c.name) AS cat_label, c.source_office,
+        SELECT c.code AS cat_code, c.name AS cat_name, c.source_office,
                COALESCE(SUM(r.male_count),0) AS m,
                COALESCE(SUM(r.female_count),0) AS f,
                COALESCE(SUM(r.non_binary_count),0) AS n,
@@ -86,12 +86,12 @@ if ($type === 'internal_office') {
         FROM gad_categories c
         LEFT JOIN gad_subcategories s ON s.category_id = c.id
         LEFT JOIN gad_records r ON r.subcategory_id = s.id AND r.calendar_year = ?
-        GROUP BY c.id
+        GROUP BY c.id, c.code, c.name, c.source_office
         ORDER BY c.code ASC
     ');
     $stmt->execute([$year]);
     foreach ($stmt->fetchAll() as $r) {
-        $rows[] = [$r['cat_label'], $r['source_office'] ?: 'Barangay-level', (int)$r['m'], (int)$r['f'], (int)$r['n'], (int)$r['t']];
+        $rows[] = ["{$r['cat_code']} - {$r['cat_name']}",$r['source_office'] ?: 'Barangay-level', (int)$r['m'], (int)$r['f'], (int)$r['n'], (int)$r['t']];
     }
 
     $io = $pdo->prepare('SELECT COALESCE(SUM(grand_male),0) m, COALESCE(SUM(grand_female),0) f, COALESCE(SUM(grand_nb),0) n, COALESCE(SUM(grand_total),0) t FROM internal_office_records WHERE calendar_year = ?');
@@ -99,7 +99,7 @@ if ($type === 'internal_office') {
     $ioRow = $io->fetch();
     $rows[] = ['01.1 - Internal Office Personnel Complement', '25 City Hall Departments', (int)$ioRow['m'], (int)$ioRow['f'], (int)$ioRow['n'], (int)$ioRow['t']];
 
-    $drrm = $pdo->query('SELECT COALESCE(SUM(male_count),0) m, COALESCE(SUM(female_count),0) f, COALESCE(SUM(non_binary_count),0) n, COALESCE(SUM(total_count),0) t FROM drrm_records WHERE indicator_name = "Total Evacuees"')->fetch();
+    $drrm = $pdo->query('SELECT COALESCE(SUM(male_count),0) m, COALESCE(SUM(female_count),0) f, COALESCE(SUM(non_binary_count),0) n, COALESCE(SUM(total_count),0) t FROM drrm_records WHERE indicator_name = \'Total Evacuees\'')->fetch();
     $rows[] = ['10 - DRRM Total Evacuees (All Events)', 'Disaster Response SADD', (int)$drrm['m'], (int)$drrm['f'], (int)$drrm['n'], (int)$drrm['t']];
 } else {
     // Central Repository detailed report
@@ -113,7 +113,7 @@ if ($type === 'internal_office') {
         $params[] = $category;
     }
     $sql = '
-        SELECT CONCAT(c.code, " - ", c.name) AS cat, s.group_header, s.name AS subcat,
+        SELECT c.code AS cat_code, c.name AS cat_name, s.group_header, s.name AS subcat,
                b.label AS barangay, r.calendar_year, r.reporting_period,
                r.male_count, r.female_count, r.non_binary_count, r.total_count
         FROM gad_records r
@@ -127,7 +127,7 @@ if ($type === 'internal_office') {
     $stmt->execute($params);
     foreach ($stmt->fetchAll() as $r) {
         $rows[] = [
-            $r['cat'], $r['group_header'], $r['subcat'], $r['barangay'],
+            "{$r['cat_code']} - {$r['cat_name']}", $r['group_header'], $r['subcat'], $r['barangay'],
             (int)$r['calendar_year'], $r['reporting_period'],
             (int)$r['male_count'], (int)$r['female_count'], (int)$r['non_binary_count'], (int)$r['total_count'],
         ];
@@ -141,12 +141,14 @@ if ($format === 'csv') {
     header('Content-Disposition: attachment; filename="' . $fname . '"');
     $out = fopen('php://output', 'wb');
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, [$title]);
-    fputcsv($out, [$subtitle . ' | Generated: ' . date('Y-m-d H:i')]);
-    fputcsv($out, []);
-    fputcsv($out, $columns);
+    // Explicit escape char: PHP 8.4 deprecates relying on the default (same output as before).
+    $csvLine = static fn (array $fields): int|false => fputcsv($out, $fields, ',', '"', '\\');
+    $csvLine([$title]);
+    $csvLine([$subtitle . ' | Generated: ' . date('Y-m-d H:i')]);
+    $csvLine([]);
+    $csvLine($columns);
     foreach ($rows as $row) {
-        fputcsv($out, $row);
+        $csvLine($row);
     }
     fclose($out);
     exit;

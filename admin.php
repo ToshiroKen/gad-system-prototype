@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
 
 $user = require_role(['admin'], false);
+$demoLocked = demo_locked();
+$lockAttrs = $demoLocked ? ' disabled aria-disabled="true" title="' . e(DEMO_LOCK_LABEL) . '"' : '';
 render_layout_start('Administration, Access Control & Backups', 'admin', $user);
 ?>
 
@@ -32,13 +34,16 @@ render_layout_start('Administration, Access Control & Backups', 'admin', $user);
 
 <section class="grid-2">
   <!-- User Access Management -->
-  <article class="card">
+  <article class="card card-wide">
     <div class="card-header">
       <div>
         <h3>User Accounts &amp; Role-Based Access Control</h3>
         <p class="card-sub">Enforces personal accounts &amp; confidentiality (RA 10173 / Risk R7)</p>
       </div>
-      <button type="button" id="newUserBtn" class="btn btn-primary btn-sm">+ Create User</button>
+      <div class="btn-row">
+        <?php if ($demoLocked): ?><span class="lock-note"><?= e(DEMO_LOCK_LABEL) ?></span><?php endif; ?>
+        <button type="button" id="newUserBtn" class="btn btn-primary btn-sm"<?= $lockAttrs ?>>+ Create User</button>
+      </div>
     </div>
     <div class="table-wrap">
       <table class="data-table compact-table">
@@ -60,11 +65,11 @@ render_layout_start('Administration, Access Control & Backups', 'admin', $user);
   </article>
 
   <!-- Data Backup & Recovery -->
-  <article class="card">
+  <article class="card card-wide">
     <div class="card-header">
       <div>
         <h3>Database Backup &amp; Recovery (WBS 5.1.6)</h3>
-        <p class="card-sub">Download point-in-time MySQL backups or restore from JSON snapshot</p>
+        <p class="card-sub">Download point-in-time backups of the repository (<?= e(db_label()) ?>) or restore from a JSON snapshot</p>
       </div>
     </div>
 
@@ -83,7 +88,8 @@ render_layout_start('Administration, Access Control & Backups', 'admin', $user);
         <p class="muted-text">Safely restores records via transactional upsert.</p>
         <div class="btn-row">
           <input type="file" id="backupFile" name="backup_file" accept=".json" required>
-          <button type="submit" class="btn btn-outline btn-sm">Restore Backup</button>
+          <button type="submit" id="restoreSubmitBtn" class="btn btn-outline btn-sm"<?= $lockAttrs ?>>Restore Backup</button>
+          <?php if ($demoLocked): ?><span class="lock-note"><?= e(DEMO_LOCK_LABEL) ?></span><?php endif; ?>
         </div>
       </form>
 
@@ -95,7 +101,8 @@ render_layout_start('Administration, Access Control & Backups', 'admin', $user);
           Download a backup first if needed.
         </p>
         <div class="btn-row">
-          <button type="button" id="openCleanupBtn" class="btn btn-danger-outline btn-sm">Clean Up Sample Data for Handover</button>
+          <button type="button" id="openCleanupBtn" class="btn btn-danger-outline btn-sm"<?= $lockAttrs ?>>Clean Up Sample Data for Handover</button>
+          <?php if ($demoLocked): ?><span class="lock-note"><?= e(DEMO_LOCK_LABEL) ?></span><?php endif; ?>
         </div>
       </div>
     </div>

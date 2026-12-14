@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/session_store.php';
 
 /**
  * Session Initialization, CSRF Protection, RBAC, and Audit Logging
@@ -10,6 +11,9 @@ require_once __DIR__ . '/helpers.php';
 
 function init_session(): void
 {
+    if (session_driver() === 'cookie') {
+        return;
+    }
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
@@ -28,12 +32,18 @@ function init_session(): void
 
 function current_user(): ?array
 {
+    if (session_driver() === 'cookie') {
+        return auth_user_get();
+    }
     init_session();
     return $_SESSION['user'] ?? null;
 }
 
 function csrf_token(): string
 {
+    if (session_driver() === 'cookie') {
+        return csrf_value();
+    }
     init_session();
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -43,9 +53,14 @@ function csrf_token(): string
 
 function verify_csrf(): void
 {
-    init_session();
     $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
-    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$token)) {
+    if (session_driver() === 'cookie') {
+        $valid = csrf_matches((string)$token);
+    } else {
+        init_session();
+        $valid = !empty($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], (string)$token);
+    }
+    if (!$valid) {
         json_error('Invalid or expired CSRF security token. Please refresh the page.', 403);
     }
 }
@@ -94,7 +109,7 @@ function log_audit(string $action, string $module, string $details, ?array $user
             clean_str($action, 80),
             clean_str($module, 60),
             $details,
-            $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            db_driver() === 'json' ? null : ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'),
         ]);
     } catch (Throwable) {
         // Do not break primary workflow if audit table is unavailable

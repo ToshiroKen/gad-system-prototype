@@ -131,14 +131,10 @@ if ($method === 'POST') {
             cos_male, cos_female, cos_nb,
             encoded_by, remarks
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE
-            perm_male = VALUES(perm_male), perm_female = VALUES(perm_female), perm_nb = VALUES(perm_nb),
-            coterm_male = VALUES(coterm_male), coterm_female = VALUES(coterm_female), coterm_nb = VALUES(coterm_nb),
-            elective_male = VALUES(elective_male), elective_female = VALUES(elective_female), elective_nb = VALUES(elective_nb),
-            jo_male = VALUES(jo_male), jo_female = VALUES(jo_female), jo_nb = VALUES(jo_nb),
-            cos_male = VALUES(cos_male), cos_female = VALUES(cos_female), cos_nb = VALUES(cos_nb),
-            encoded_by = VALUES(encoded_by), remarks = VALUES(remarks)
-    ');
+    ' . db_upsert_clause(
+        ['department_id', 'calendar_year', 'reporting_period'],
+        array_merge($fields, ['encoded_by', 'remarks'])
+    ));
 
     $stmt->execute([
         $deptId, $year, $period,

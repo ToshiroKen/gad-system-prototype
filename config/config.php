@@ -20,6 +20,18 @@ define('DB_USER', getenv('GAD_DB_USER') ?: 'root');
 define('DB_PASS', getenv('GAD_DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
+// Data driver: 'json' builds a SQLite database from data/*.json; 'mysql' uses the settings above.
+// Default is json only on Vercel; everywhere else MySQL, so existing team setups are unchanged.
+define('GAD_DATA_DRIVER', strtolower(trim((string)(getenv('GAD_DATA_DRIVER') ?: ((string)getenv('VERCEL') !== '' ? 'json' : 'mysql')))));
+// Optional SQLite file for the json driver; ':memory:' keeps it in this request only.
+define('GAD_JSON_DB_PATH', (string)(getenv('GAD_JSON_DB_PATH') ?: ''));
+
+// Session driver: 'cookie' keeps login state in HMAC-signed cookies (shared by serverless instances),
+// 'php' uses PHP file sessions. Default is cookie only on Vercel, whatever the data driver is.
+define('GAD_SESSION_DRIVER', strtolower(trim((string)(getenv('GAD_SESSION_DRIVER') ?: ((string)getenv('VERCEL') !== '' ? 'cookie' : 'php')))));
+// HMAC secret for cookie sessions (at least 32 characters). There is no built-in fallback.
+define('GAD_SESSION_SECRET', (string)(getenv('GAD_SESSION_SECRET') ?: ''));
+
 // Security & Session settings
 define('SESSION_NAME', 'LEGAZPI_GAD_SESS');
 define('SESSION_LIFETIME', 7200); // 2 hours

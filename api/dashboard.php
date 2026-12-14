@@ -59,7 +59,7 @@ $stmtTopBrgy = $pdo->prepare('
     JOIN gad_records r ON r.barangay_id = b.id AND r.calendar_year = ?
     JOIN gad_subcategories s ON r.subcategory_id = s.id
     JOIN gad_categories c ON s.category_id = c.id
-    WHERE c.code = "06" AND s.name = "Total Population"
+    WHERE c.code = \'06\' AND s.name = \'Total Population\'
     GROUP BY b.id, b.brgy_no, b.label
     ORDER BY total_count DESC
     LIMIT 10
@@ -69,25 +69,25 @@ $topBarangays = $stmtTopBrgy->fetchAll();
 
 // 4. Separate Module 1: DRRM Summary
 $drrmEventsCount = (int)$pdo->query('SELECT COUNT(*) FROM drrm_events')->fetchColumn();
-$drrmTotals = $pdo->query('
+$drrmTotals = $pdo->query("
     SELECT
-        COALESCE(SUM(CASE WHEN indicator_name = "Total Evacuees" THEN male_count ELSE 0 END), 0) AS evac_male,
-        COALESCE(SUM(CASE WHEN indicator_name = "Total Evacuees" THEN female_count ELSE 0 END), 0) AS evac_female,
-        COALESCE(SUM(CASE WHEN indicator_name = "Total Evacuees" THEN non_binary_count ELSE 0 END), 0) AS evac_nb,
-        COALESCE(SUM(CASE WHEN indicator_name = "Total Evacuees" THEN total_count ELSE 0 END), 0) AS evac_total,
-        COALESCE(SUM(CASE WHEN indicator_group = "RELIEF & RECOVERY (BY HH HEAD SEX)" THEN total_count ELSE 0 END), 0) AS relief_total
+        COALESCE(SUM(CASE WHEN indicator_name = 'Total Evacuees' THEN male_count ELSE 0 END), 0) AS evac_male,
+        COALESCE(SUM(CASE WHEN indicator_name = 'Total Evacuees' THEN female_count ELSE 0 END), 0) AS evac_female,
+        COALESCE(SUM(CASE WHEN indicator_name = 'Total Evacuees' THEN non_binary_count ELSE 0 END), 0) AS evac_nb,
+        COALESCE(SUM(CASE WHEN indicator_name = 'Total Evacuees' THEN total_count ELSE 0 END), 0) AS evac_total,
+        COALESCE(SUM(CASE WHEN indicator_group = 'RELIEF & RECOVERY (BY HH HEAD SEX)' THEN total_count ELSE 0 END), 0) AS relief_total
     FROM drrm_records
-')->fetch() ?: [];
+")->fetch() ?: [];
 
-$latestEvents = $pdo->query('
+$latestEvents = $pdo->query("
     SELECT e.id, e.disaster_name, e.disaster_type, e.disaster_date, e.alert_level, e.status,
-           COALESCE(SUM(CASE WHEN r.indicator_name = "Total Evacuees" THEN r.total_count ELSE 0 END), 0) AS total_evacuees
+           COALESCE(SUM(CASE WHEN r.indicator_name = 'Total Evacuees' THEN r.total_count ELSE 0 END), 0) AS total_evacuees
     FROM drrm_events e
     LEFT JOIN drrm_records r ON r.event_id = e.id
     GROUP BY e.id
     ORDER BY e.disaster_date DESC
     LIMIT 5
-')->fetchAll();
+")->fetchAll();
 
 // 5. Separate Module 2: Internal_Office Summary
 $stmtIO = $pdo->prepare('

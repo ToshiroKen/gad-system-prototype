@@ -25,12 +25,16 @@ if ($method === 'POST') {
         if ($u) {
             log_audit('LOGOUT', 'auth', 'User signed out', $u);
         }
-        $_SESSION = [];
-        if (ini_get('session.use_cookies')) {
-            $params = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        if (session_driver() === 'cookie') {
+            auth_clear();
+        } else {
+            $_SESSION = [];
+            if (ini_get('session.use_cookies')) {
+                $params = session_get_cookie_params();
+                setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+            }
+            session_destroy();
         }
-        session_destroy();
         json_response(['ok' => true, 'message' => 'Signed out successfully.']);
     }
 
@@ -49,7 +53,11 @@ if ($method === 'POST') {
         $user = $stmt->fetch();
 
         if (!$user || !password_verify($password, $user['password_hash'])) {
-            log_audit('LOGIN_FAILED', 'auth', 'Failed login attempt for username: ' . $username, ['id' => null, 'username' => $username]);
+            if (db_driver() === 'json') {
+                log_audit('LOGIN_FAILED', 'auth', 'Failed login attempt: username withheld on the public demo', ['id' => null]);
+            } else {
+                log_audit('LOGIN_FAILED', 'auth', 'Failed login attempt for username: ' . $username, ['id' => null, 'username' => $username]);
+            }
             json_error('Invalid username or password.', 401);
         }
 
@@ -57,7 +65,6 @@ if ($method === 'POST') {
             json_error('This account has been deactivated. Please contact the GAD Administrator.', 403);
         }
 
-        session_regenerate_id(true);
         $sessionUser = [
             'id' => (int)$user['id'],
             'username' => $user['username'],
@@ -66,15 +73,21 @@ if ($method === 'POST') {
             'email' => $user['email'],
             'role' => $user['role'],
         ];
-        $_SESSION['user'] = $sessionUser;
+        if (session_driver() === 'cookie') {
+            auth_user_set($sessionUser);
+            $csrf = csrf_value(true);
+        } else {
+            session_regenerate_id(true);
+            $_SESSION['user'] = $sessionUser;
+        }
 
-        $pdo->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
+        $pdo->prepare('UPDATE users SET last_login_at = ' . db_now_sql() . ' WHERE id = ?')->execute([$user['id']]);
         log_audit('LOGIN_SUCCESS', 'auth', 'User logged in (' . $user['role'] . ')', $sessionUser);
 
         json_response([
             'ok' => true,
             'user' => $sessionUser,
-            'csrf_token' => csrf_token(),
+            'csrf_token' => $csrf ?? csrf_token(),
         ]);
     }
 

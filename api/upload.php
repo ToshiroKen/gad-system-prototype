@@ -466,7 +466,7 @@ if ($method === 'POST') {
     if ($errorCount > 0 || empty($parsedRecords)) {
         $batchStmt = $pdo->prepare('
             INSERT INTO upload_batches (module, category_code, file_name, calendar_year, reporting_period, total_rows_read, valid_rows_imported, error_count, status, uploaded_by, notes)
-            VALUES (?, ?, ?, ?, ?, ?, 0, ?, "rejected", ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, \'rejected\', ?, ?)
         ');
         $batchStmt->execute([$spec['module'], $templateCode, $origName, $calendarYear, $reportingPeriod, $rowsRead, max(1, $errorCount), $user['id'], 'Rejected due to validation errors']);
         log_audit('UPLOAD_REJECTED', 'upload', "Rejected {$origName} ({$templateCode}) with {$errorCount} validation error(s)", $user);
@@ -483,7 +483,7 @@ if ($method === 'POST') {
     try {
         $batchStmt = $pdo->prepare('
             INSERT INTO upload_batches (module, category_code, file_name, calendar_year, reporting_period, total_rows_read, valid_rows_imported, error_count, status, uploaded_by, notes)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 0, "imported", ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0, \'imported\', ?, ?)
         ');
         $batchStmt->execute([$spec['module'], $templateCode, $origName, $calendarYear, $reportingPeriod, $rowsRead, count($parsedRecords), $user['id'], 'Validated & committed via standardized uploader']);
         $batchId = (int)$pdo->lastInsertId();
@@ -499,14 +499,17 @@ if ($method === 'POST') {
                     cos_male, cos_female, cos_nb,
                     batch_id, encoded_by
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    perm_male = VALUES(perm_male), perm_female = VALUES(perm_female), perm_nb = VALUES(perm_nb),
-                    coterm_male = VALUES(coterm_male), coterm_female = VALUES(coterm_female), coterm_nb = VALUES(coterm_nb),
-                    elective_male = VALUES(elective_male), elective_female = VALUES(elective_female), elective_nb = VALUES(elective_nb),
-                    jo_male = VALUES(jo_male), jo_female = VALUES(jo_female), jo_nb = VALUES(jo_nb),
-                    cos_male = VALUES(cos_male), cos_female = VALUES(cos_female), cos_nb = VALUES(cos_nb),
-                    batch_id = VALUES(batch_id), encoded_by = VALUES(encoded_by)
-            ');
+            ' . db_upsert_clause(
+                ['department_id', 'calendar_year', 'reporting_period'],
+                [
+                    'perm_male', 'perm_female', 'perm_nb',
+                    'coterm_male', 'coterm_female', 'coterm_nb',
+                    'elective_male', 'elective_female', 'elective_nb',
+                    'jo_male', 'jo_female', 'jo_nb',
+                    'cos_male', 'cos_female', 'cos_nb',
+                    'batch_id', 'encoded_by',
+                ]
+            ));
             foreach ($parsedRecords as $rec) {
                 $stmtIO->execute([
                     $rec['department_id'], $calendarYear, $reportingPeriod,
@@ -519,20 +522,17 @@ if ($method === 'POST') {
                 ]);
             }
         } elseif ($templateCode === '10') {
-            $evStmt = $pdo->prepare('INSERT INTO drrm_events (disaster_name, disaster_type, disaster_date, alert_level, status, remarks, created_by) VALUES (?, ?, ?, ?, "Response", ?, ?)');
+            $evStmt = $pdo->prepare('INSERT INTO drrm_events (disaster_name, disaster_type, disaster_date, alert_level, status, remarks, created_by) VALUES (?, ?, ?, ?, \'Response\', ?, ?)');
             $evStmt->execute([$disasterName, $disasterType, $disasterDate, clean_str($_POST['alert_level'] ?? 'Imported Batch', 60), "Imported from {$origName}", $user['id']]);
             $eventId = (int)$pdo->lastInsertId();
 
             $drrmStmt = $pdo->prepare('
                 INSERT INTO drrm_records (event_id, barangay_id, indicator_group, indicator_name, male_count, female_count, non_binary_count, batch_id, encoded_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    male_count = VALUES(male_count),
-                    female_count = VALUES(female_count),
-                    non_binary_count = VALUES(non_binary_count),
-                    batch_id = VALUES(batch_id),
-                    encoded_by = VALUES(encoded_by)
-            ');
+            ' . db_upsert_clause(
+                ['event_id', 'barangay_id', 'indicator_name'],
+                ['male_count', 'female_count', 'non_binary_count', 'batch_id', 'encoded_by']
+            ));
             foreach ($parsedRecords as $rec) {
                 $drrmStmt->execute([
                     $eventId, $rec['barangay_id'], $rec['meta']['group'], $rec['meta']['name'],
@@ -543,13 +543,10 @@ if ($method === 'POST') {
             $gadStmt = $pdo->prepare('
                 INSERT INTO gad_records (barangay_id, subcategory_id, calendar_year, reporting_period, male_count, female_count, non_binary_count, batch_id, encoded_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    male_count = VALUES(male_count),
-                    female_count = VALUES(female_count),
-                    non_binary_count = VALUES(non_binary_count),
-                    batch_id = VALUES(batch_id),
-                    encoded_by = VALUES(encoded_by)
-            ');
+            ' . db_upsert_clause(
+                ['barangay_id', 'subcategory_id', 'calendar_year', 'reporting_period'],
+                ['male_count', 'female_count', 'non_binary_count', 'batch_id', 'encoded_by']
+            ));
             foreach ($parsedRecords as $rec) {
                 $gadStmt->execute([
                     $rec['barangay_id'], (int)$rec['meta']['id'], $calendarYear, $reportingPeriod,
@@ -569,7 +566,7 @@ if ($method === 'POST') {
             'template_code' => $templateCode,
             'rows_read' => $rowsRead,
             'imported_entries' => count($parsedRecords),
-            'message' => 'Upload validated and committed to MySQL repository successfully.',
+            'message' => 'Upload validated and committed to ' . db_label() . ' successfully.',
         ]);
     } catch (Throwable $e) {
         $pdo->rollBack();
