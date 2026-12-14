@@ -24,6 +24,14 @@ function db_label(): string
     return db_driver() === 'json' ? 'SQLite demo data (JSON)' : 'MySQL repository';
 }
 
+/** Text of the "Noted by" signature line on printed reports. Reads the driver name only, never the database. */
+function report_noted_by(): string
+{
+    return db_driver() === 'json'
+        ? 'Maria L. Santos, GAD Focal Person (sample)'
+        : 'Marites N. Tagle-Pasa, DPA';
+}
+
 /** True on the public sample-data site: the json driver turns off account and bulk-data changes. */
 function demo_locked(): bool
 {

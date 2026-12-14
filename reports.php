@@ -84,7 +84,7 @@ render_layout_start('Statistical Reports & Multi-Format Export', 'reports', $use
       <div class="sig-role"><?= e($user['office_position']) ?></div>
     </div>
     <div>
-      <div class="sig-line">Noted by: Marites N. Tagle-Pasa, DPA</div>
+      <div class="sig-line">Noted by: <?= e(report_noted_by()) ?></div>
       <div class="sig-role">Officer-in-Charge, Gender and Development Office</div>
     </div>
   </div>
