@@ -1,0 +1,5 @@
+[
+{"id":1,"username":"admin","full_name":"GAD Demo Administrator","office_position":"Officer-in-Charge, GAD Office (demo)","email":"admin@gad-demo.example","password_hash":"$2y$12$ObcD.aBaGWrtp.XOWN.cJ./AkMzhpE0oA4Fn34Tms44HgIrJyyXtG","role":"admin","is_active":1,"last_login_at":null,"created_at":"2026-01-05 08:00:00","updated_at":"2026-01-05 08:00:00"},
+{"id":2,"username":"staff","full_name":"GAD Demo Encoder","office_position":"GAD Section Technical Staff (demo)","email":"staff@gad-demo.example","password_hash":"$2y$12$Rsi/ZRNqENah6MyiN5yqYewdG2NvmeqmGvwq84G.PHZv84Jhs6qSa","role":"staff","is_active":1,"last_login_at":null,"created_at":"2026-01-05 08:00:00","updated_at":"2026-01-05 08:00:00"},
+{"id":3,"username":"viewer","full_name":"Demo Research Viewer","office_position":"External Researcher (demo)","email":"viewer@gad-demo.example","password_hash":"$2y$12$RLJyG8.Jl7lKtAhPsWKleeXrwG5/YyjVbLilfyxphkO3D2N/8DCim","role":"viewer","is_active":1,"last_login_at":null,"created_at":"2026-01-05 08:00:00","updated_at":"2026-01-05 08:00:00"}
+]

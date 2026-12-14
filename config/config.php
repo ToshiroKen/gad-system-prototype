@@ -20,6 +20,11 @@ define('DB_USER', getenv('GAD_DB_USER') ?: 'root');
 define('DB_PASS', getenv('GAD_DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
+// Data driver: 'json' builds a SQLite database from data/*.json; 'mysql' uses the settings above.
+define('GAD_DATA_DRIVER', strtolower(trim((string)(getenv('GAD_DATA_DRIVER') ?: 'json'))));
+// Optional SQLite file for the json driver; ':memory:' keeps it in this request only.
+define('GAD_JSON_DB_PATH', (string)(getenv('GAD_JSON_DB_PATH') ?: ''));
+
 // Security & Session settings
 define('SESSION_NAME', 'LEGAZPI_GAD_SESS');
 define('SESSION_LIFETIME', 7200); // 2 hours
