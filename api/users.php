@@ -15,6 +15,7 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $admin = require_role(['admin'], true);
     verify_csrf();
+    demo_lock_refuse();
     $input = get_json_input();
     $action = $input['action'] ?? 'create';
 

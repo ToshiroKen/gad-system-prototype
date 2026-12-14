@@ -79,6 +79,7 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $admin = require_role(['admin'], true);
     verify_csrf();
+    demo_lock_refuse();
 
     // JSON action (e.g., cleanup_sample_data) vs multipart backup file restore
     $contentType = $_SERVER['CONTENT_TYPE'] ?? '';

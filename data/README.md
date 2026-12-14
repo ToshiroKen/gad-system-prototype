@@ -1,6 +1,6 @@
 # Sample data (`data/*.json`)
 
-The demo driver (`GAD_DATA_DRIVER=json`, the default) builds a SQLite database from these files and `database/schema.sqlite.sql` once per server instance. Each file is a JSON array with one row object per line. Keys follow the table's column order and `id` is explicit.
+The demo driver (`GAD_DATA_DRIVER=json`, the default on Vercel) builds a SQLite database from these files and `database/schema.sqlite.sql` once per server instance. Each file is a JSON array with one row object per line. Keys follow the table's column order and `id` is explicit.
 
 All person names are fictional; barangay and office names are public geography and organisation names. Users, passwords and the sample numbers exist only for the demo.
 

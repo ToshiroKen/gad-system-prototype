@@ -32,6 +32,7 @@ services:
       GAD_DB_NAME: ${MYSQL_DATABASE:-legazpi_gad_db}
       GAD_DB_USER: ${MYSQL_USER:-gad_user}
       GAD_DB_PASS: ${MYSQL_PASSWORD:-LegazpiGAD_DB@2026}
+      GAD_DATA_DRIVER: mysql
     volumes:
       - .:/var/www/html
       - gad_storage:/var/www/html/storage

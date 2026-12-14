@@ -21,7 +21,8 @@ define('DB_PASS', getenv('GAD_DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
 // Data driver: 'json' builds a SQLite database from data/*.json; 'mysql' uses the settings above.
-define('GAD_DATA_DRIVER', strtolower(trim((string)(getenv('GAD_DATA_DRIVER') ?: 'json'))));
+// Default is json only on Vercel; everywhere else MySQL, so existing team setups are unchanged.
+define('GAD_DATA_DRIVER', strtolower(trim((string)(getenv('GAD_DATA_DRIVER') ?: ((string)getenv('VERCEL') !== '' ? 'json' : 'mysql')))));
 // Optional SQLite file for the json driver; ':memory:' keeps it in this request only.
 define('GAD_JSON_DB_PATH', (string)(getenv('GAD_JSON_DB_PATH') ?: ''));
 

@@ -1,0 +1,16 @@
+database/schema.sql
+database/seed.sql
+database/cleanup_sample_data.sql
+docker-compose.yml
+Dockerfile
+.dockerignore
+nginx/
+DOCKER_TEST_GUIDE.md
+tmp/
+context/
+docs/
+tests/
+tools/
+playwright/
+.claude/
+.env*

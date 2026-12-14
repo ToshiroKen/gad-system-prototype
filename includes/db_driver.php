@@ -2,11 +2,14 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/helpers.php';
 
 /**
  * Data driver helpers: the one place that knows which engine is active and
  * where MySQL and SQLite SQL differ.
  */
+
+const DEMO_LOCK_LABEL = 'Disabled in the demo';
 
 function db_driver(): string
 {
@@ -19,6 +22,24 @@ function db_driver(): string
 function db_label(): string
 {
     return db_driver() === 'json' ? 'SQLite demo data (JSON)' : 'MySQL repository';
+}
+
+/** True on the public sample-data site: the json driver turns off account and bulk-data changes. */
+function demo_locked(): bool
+{
+    return db_driver() === 'json';
+}
+
+/** Ends the request with HTTP 403 when the demo lock is on; returns on the MySQL path. */
+function demo_lock_refuse(): void
+{
+    if (demo_locked()) {
+        json_error(
+            DEMO_LOCK_LABEL . ': user management and sample-data cleanup or restore are turned off on the public sample-data site.',
+            403,
+            ['demo_locked' => true]
+        );
+    }
 }
 
 function db_identifier(string $name): string
