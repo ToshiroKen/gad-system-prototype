@@ -1,1 +1,7 @@
-[]
+[
+{"id":1,"disaster_name":"Typhoon Evacuation (Signal No. 3)","disaster_type":"Typhoon","disaster_date":"2026-10-27","alert_level":"Signal No. 3","status":"Recovery","remarks":"Sample: forced evacuation of low-lying coastal barangays; relief and shelter repair ongoing.","created_by":2,"created_at":"2026-10-28 08:30:00","updated_at":"2026-10-28 08:30:00"},
+{"id":2,"disaster_name":"Mayon Alert Level 3 Pre-emptive Evacuation","disaster_type":"Volcanic Activity","disaster_date":"2026-10-16","alert_level":"Alert Level 3","status":"Closed","remarks":"Sample: pre-emptive evacuation of the northern barangays; all families returned home.","created_by":2,"created_at":"2026-10-17 08:30:00","updated_at":"2026-10-17 08:30:00"},
+{"id":3,"disaster_name":"Yawa River Flash Flood","disaster_type":"Flood","disaster_date":"2026-11-18","alert_level":"Red Rainfall Warning","status":"Response","remarks":"Sample: riverside barangays evacuated after overnight rain; relief distribution in progress.","created_by":2,"created_at":"2026-11-19 08:30:00","updated_at":"2026-11-19 08:30:00"},
+{"id":4,"disaster_name":"Mayon Lahar Warning","disaster_type":"Lahar","disaster_date":"2026-12-05","alert_level":"Lahar Advisory","status":"Active Monitoring","remarks":"Sample: precautionary evacuation along the lahar channels; monitoring continues.","created_by":2,"created_at":"2026-12-06 08:30:00","updated_at":"2026-12-06 08:30:00"},
+{"id":5,"disaster_name":"City-wide Earthquake Drill","disaster_type":"Earthquake","disaster_date":"2026-10-09","alert_level":"Drill (no alert)","status":"Closed","remarks":"Sample: quarterly nationwide simultaneous drill; participants counted as evacuees.","created_by":2,"created_at":"2026-10-10 08:30:00","updated_at":"2026-10-10 08:30:00"}
+]
