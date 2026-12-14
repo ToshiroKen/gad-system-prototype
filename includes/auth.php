@@ -109,7 +109,7 @@ function log_audit(string $action, string $module, string $details, ?array $user
             clean_str($action, 80),
             clean_str($module, 60),
             $details,
-            $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            db_driver() === 'json' ? null : ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'),
         ]);
     } catch (Throwable) {
         // Do not break primary workflow if audit table is unavailable

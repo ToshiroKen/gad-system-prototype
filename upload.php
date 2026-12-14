@@ -12,7 +12,7 @@ render_layout_start('Standardized Excel Upload & Validation', 'upload', $user);
     <div class="card-header">
       <div>
         <h3>1. Upload &amp; Validate Spreadsheet (.xlsx / .csv)</h3>
-        <p class="card-sub">Validates barangays, departments, headers, and counts before saving to MySQL</p>
+        <p class="card-sub">Validates barangays, departments, headers, and counts before saving to the repository</p>
       </div>
     </div>
 
@@ -69,7 +69,7 @@ render_layout_start('Standardized Excel Upload & Validation', 'upload', $user);
 
       <div class="btn-row">
         <button type="button" id="validateBtn" class="btn btn-outline">Step 1: Validate File Only</button>
-        <button type="button" id="commitBtn" class="btn btn-primary" disabled>Step 2: Commit Validated Data to MySQL</button>
+        <button type="button" id="commitBtn" class="btn btn-primary" disabled>Step 2: Commit Validated Data to the Repository</button>
       </div>
     </form>
   </article>

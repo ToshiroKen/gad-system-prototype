@@ -3,10 +3,17 @@
  * Zero external CDN dependencies.
  */
 
+/** Reads a theme token from styles.css at render time; the old hex is the fallback when the variable is empty. */
+function cssVar(name, fallback) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+// Sex series colours: styles.css (--male, --female, --nb) is the single source.
 const SEX_COLORS = {
-  male: '#2563eb',
-  female: '#db2777',
-  nb: '#0d9488'
+  get male() { return cssVar('--male', '#2563eb'); },
+  get female() { return cssVar('--female', '#db2777'); },
+  get nb() { return cssVar('--nb', '#0d9488'); }
 };
 
 function getCsrfToken() {
@@ -74,7 +81,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.getElementById('sidebarToggle');
   const sidebar = document.getElementById('appSidebar');
   if (toggle && sidebar) {
-    toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+    const setDrawer = (open) => {
+      sidebar.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => setDrawer(!sidebar.classList.contains('open')));
+    // The drawer closes on a tap outside it and on Escape.
+    document.addEventListener('click', (e) => {
+      if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+        setDrawer(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) setDrawer(false);
+    });
   }
 
   const logoutBtn = document.getElementById('logoutBtn');
@@ -105,11 +125,14 @@ function renderStackedBarChart(containerId, items) {
 
   const maxTotal = Math.max(1, ...items.map(i => (Number(i.male) + Number(i.female) + Number(i.nb))));
   const rowH = 30;
-  const labelW = 185;
-  const barAreaW = 330;
-  const valW = 65;
+  const labelW = 175;
+  const barAreaW = 255;
+  const valW = 70;
   const width = labelW + barAreaW + valW;
   const height = items.length * rowH + 10;
+  const ink = cssVar('--ink', '#152230');
+  const inkTotal = cssVar('--ink', '#0f3d5e');
+  const track = cssVar('--chart-track', '#e9eff6');
 
   let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Sex-disaggregated bar chart">`;
   items.forEach((item, idx) => {
@@ -124,8 +147,8 @@ function renderStackedBarChart(containerId, items) {
     const nW = (n / maxTotal) * barAreaW;
 
     const shortLabel = item.label.length > 26 ? item.label.slice(0, 25) + '…' : item.label;
-    svg += `<text x="0" y="${y + 15}" font-size="11.5" fill="#152230">${escapeHtml(shortLabel)}</text>`;
-    svg += `<rect x="${labelW}" y="${y + 3}" width="${barAreaW}" height="16" rx="3" fill="#e9eff6"/>`;
+    svg += `<text x="0" y="${y + 15}" font-size="12" fill="${ink}">${escapeHtml(shortLabel)}</text>`;
+    svg += `<rect x="${labelW}" y="${y + 3}" width="${barAreaW}" height="16" rx="3" fill="${track}"/>`;
 
     let curX = labelW;
     if (mW > 0) {
@@ -137,9 +160,9 @@ function renderStackedBarChart(containerId, items) {
       curX += fW;
     }
     if (nW > 0) {
-      svg += `<rect x="${curX}" y="${y + 3}" width="${nW.toFixed(1)}" height="16" fill="${SEX_COLORS.nb}"><title>${escapeHtml(item.label)} — Non-Binary: ${fmtNum(n)}</title></rect>`;
+      svg += `<rect x="${curX}" y="${y + 3}" width="${nW.toFixed(1)}" height="16" fill="${SEX_COLORS.nb}" stroke="${ink}" stroke-width="1"><title>${escapeHtml(item.label)} — Non-Binary: ${fmtNum(n)}</title></rect>`;
     }
-    svg += `<text x="${labelW + barAreaW + 8}" y="${y + 15}" font-size="11.5" font-weight="600" fill="#0f3d5e">${fmtNum(tot)}</text>`;
+    svg += `<text x="${labelW + barAreaW + 8}" y="${y + 15}" font-size="12" font-weight="500" fill="${inkTotal}">${fmtNum(tot)}</text>`;
   });
   svg += '</svg>';
   svg += `
@@ -168,15 +191,21 @@ function renderSexDonutChart(containerId, male, female, nb) {
   const segs = [
     { label: 'Male', val: male, color: SEX_COLORS.male },
     { label: 'Female', val: female, color: SEX_COLORS.female },
-    { label: 'Non-Binary', val: nb, color: SEX_COLORS.nb }
+    { label: 'Non-Binary', val: nb, color: SEX_COLORS.nb, outlined: true }
   ];
+  const ink = cssVar('--ink', '#0b2d47');
 
   let offset = 0;
   let circles = '';
   segs.forEach(s => {
     const len = (s.val / total) * c;
     if (len > 0) {
-      circles += `<circle cx="95" cy="95" r="${r}" fill="none" stroke="${s.color}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"><title>${s.label}: ${fmtNum(s.val)} (${((s.val / total) * 100).toFixed(1)}%)</title></circle>`;
+      const dash = `stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"`;
+      if (s.outlined) {
+        // Ink underlay drawn just before the arc: a 1px ink edge shows on each side of the light arc.
+        circles += `<circle cx="95" cy="95" r="${r}" fill="none" stroke="${ink}" stroke-width="28" ${dash} aria-hidden="true"></circle>`;
+      }
+      circles += `<circle cx="95" cy="95" r="${r}" fill="none" stroke="${s.color}" stroke-width="26" ${dash}><title>${s.label}: ${fmtNum(s.val)} (${((s.val / total) * 100).toFixed(1)}%)</title></circle>`;
       offset += len;
     }
   });
@@ -185,8 +214,8 @@ function renderSexDonutChart(containerId, male, female, nb) {
     <div>
       <svg width="190" height="190" viewBox="0 0 190 190" style="display:block;margin:0 auto;">
         <g transform="rotate(-90 95 95)">${circles}</g>
-        <text x="95" y="90" text-anchor="middle" font-size="11" fill="#475b70">TOTAL</text>
-        <text x="95" y="109" text-anchor="middle" font-size="17" font-weight="700" fill="#0b2d47">${fmtNum(total)}</text>
+        <text x="95" y="90" text-anchor="middle" font-size="11" fill="${cssVar('--ink-2', '#475b70')}">TOTAL</text>
+        <text x="95" y="111" text-anchor="middle" font-size="19" font-weight="400" fill="${ink}">${fmtNum(total)}</text>
       </svg>
       <div class="chart-legend">
         ${segs.map(s => `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}: <strong>${fmtNum(s.val)}</strong> (${((s.val / total) * 100).toFixed(1)}%)</span>`).join('')}

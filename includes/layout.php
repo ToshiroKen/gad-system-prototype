@@ -23,6 +23,16 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
         ['id' => 'reports',         'href' => 'reports.php',         'label' => 'Reports & Export',  'badge' => '',     'roles' => ['admin', 'staff', 'viewer']],
         ['id' => 'admin',           'href' => 'admin.php',           'label' => 'Admin & Backups',   'badge' => '',     'roles' => ['admin']],
     ];
+    // Static inline icons (24px grid, 1.6 stroke), one family.
+    $navIcons = [
+        'dashboard'       => '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+        'repository'      => '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+        'upload'          => '<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+        'drrm'            => '<path d="m3 20 6-11 4 7 3-4 5 8Z"/>',
+        'internal_office' => '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/>',
+        'reports'         => '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 14h8M8 17h5"/>',
+        'admin'           => '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    ];
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -31,7 +41,12 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="<?= e($csrf) ?>">
   <meta name="user-role" content="<?= e($user['role']) ?>">
+  <?php if (demo_locked()): ?>
+  <meta name="demo-lock" content="1" data-label="<?= e(DEMO_LOCK_LABEL) ?>">
+  <?php endif; ?>
+  <meta name="theme-color" content="#e9e9e7">
   <title><?= e($title) ?> — <?= e(APP_SHORT_NAME) ?></title>
+  <link rel="preload" href="assets/fonts/Outfit-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/print.css" media="print">
 </head>
@@ -46,13 +61,13 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
         </div>
       </div>
 
-      <div class="sidebar-section-label">Navigation</div>
       <nav class="sidebar-nav" aria-label="Main navigation">
         <?php foreach ($navItems as $item): ?>
           <?php if (!in_array($user['role'], $item['roles'], true)) continue; ?>
           <a href="<?= e($item['href']) ?>"
-             class="nav-link <?= $activeNav === $item['id'] ? 'active' : '' ?>">
-            <span class="nav-dot"></span>
+             data-nav="<?= e($item['id']) ?>"
+             class="nav-link <?= $activeNav === $item['id'] ? 'active' : '' ?>"<?= $activeNav === $item['id'] ? ' aria-current="page"' : '' ?>>
+            <span class="nav-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><?= $navIcons[$item['id']] ?></svg></span>
             <span class="nav-label"><?= e($item['label']) ?></span>
             <?php if ($item['badge'] !== ''): ?>
               <span class="nav-badge"><?= e($item['badge']) ?></span>
@@ -76,7 +91,7 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
     <div class="main-area">
       <header class="topbar no-print">
         <div class="topbar-left">
-          <button type="button" id="sidebarToggle" class="icon-btn mobile-only" aria-label="Toggle menu">&#9776;</button>
+          <button type="button" id="sidebarToggle" class="icon-btn mobile-only" aria-label="Toggle menu" aria-controls="appSidebar" aria-expanded="false">&#9776;</button>
           <div>
             <h1 class="page-heading"><?= e($title) ?></h1>
             <p class="page-subtitle"><?= e(APP_CLIENT) ?></p>
@@ -85,8 +100,11 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
         <div class="topbar-right">
           <span class="status-chip">
             <span class="status-dot"></span>
-            MySQL Repository Active
+            <?= e(db_label()) ?>
           </span>
+          <?php if (db_driver() === 'json'): ?>
+            <span class="status-chip chip-sample">Sample data — changes may reset</span>
+          <?php endif; ?>
           <span class="date-chip"><?= e(date('M d, Y')) ?></span>
         </div>
       </header>

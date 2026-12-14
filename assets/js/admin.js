@@ -1,6 +1,16 @@
 /**
  * Admin, User Management, Backup & Recovery Controller
  */
+/** Label of the demo lock ("Disabled in the demo"), or '' when the lock is off (MySQL path). */
+function demoLockLabel() {
+  const meta = document.querySelector('meta[name="demo-lock"]');
+  return meta ? (meta.dataset.label || 'Disabled in the demo') : '';
+}
+
+function adminError(err) {
+  showToast(err.payload && err.payload.demo_locked ? demoLockLabel() : err.message, 'error');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   loadAdminData();
   initUserModal();
@@ -23,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fileInput.value = '';
       loadAdminData();
     } catch (err) {
-      showToast(err.message, 'error');
+      adminError(err);
     }
   });
 });
@@ -41,13 +51,15 @@ async function loadAdminData() {
     document.getElementById('statIo').textContent = fmtNum(st.internal_office_records);
     document.getElementById('statBatches').textContent = fmtNum(st.upload_batches);
 
+    const lockLabel = demoLockLabel();
+    const lockAttrs = lockLabel ? ` disabled aria-disabled="true" title="${escapeHtml(lockLabel)}"` : '';
     const uBody = document.getElementById('usersTableBody');
     uBody.innerHTML = (uRes.users || []).map(u => `
       <tr>
         <td><strong>${escapeHtml(u.username)}</strong></td>
         <td><div>${escapeHtml(u.full_name)}</div><small class="muted-text">${escapeHtml(u.office_position)}</small></td>
         <td>
-          <select class="form-control compact" onchange="changeUserRole(${u.id}, this.value)">
+          <select class="form-control compact" aria-label="Role for ${escapeHtml(u.username)}" onchange="changeUserRole(${u.id}, this.value)"${lockAttrs}>
             <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
             <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>staff</option>
             <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>viewer</option>
@@ -56,7 +68,8 @@ async function loadAdminData() {
         <td><span class="status-badge ${Number(u.is_active) === 1 ? 'status-active' : 'status-inactive'}">${Number(u.is_active) === 1 ? 'Active' : 'Disabled'}</span></td>
         <td>${escapeHtml(u.last_login_at || 'Never')}</td>
         <td class="actions-col">
-          <button type="button" class="btn btn-outline btn-sm" onclick="toggleUserStatus(${u.id})">${Number(u.is_active) === 1 ? 'Disable' : 'Enable'}</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleUserStatus(${u.id})"${lockAttrs}>${Number(u.is_active) === 1 ? 'Disable' : 'Enable'}</button>
+          ${lockLabel ? `<div class="lock-note">${escapeHtml(lockLabel)}</div>` : ''}
         </td>
       </tr>
     `).join('');
@@ -104,7 +117,7 @@ function initUserModal() {
       close();
       loadAdminData();
     } catch (err) {
-      showToast(err.message, 'error');
+      adminError(err);
     }
   });
 }
@@ -118,7 +131,7 @@ async function toggleUserStatus(userId) {
     showToast(res.message, 'success');
     loadAdminData();
   } catch (err) {
-    showToast(err.message, 'error');
+    adminError(err);
   }
 }
 
@@ -131,7 +144,7 @@ async function changeUserRole(userId, role) {
     showToast(res.message, 'success');
     loadAdminData();
   } catch (err) {
-    showToast(err.message, 'error');
+    adminError(err);
     loadAdminData();
   }
 }
@@ -166,7 +179,7 @@ function initCleanupModal() {
       close();
       loadAdminData();
     } catch (err) {
-      showToast(err.message, 'error');
+      adminError(err);
     }
   });
 }

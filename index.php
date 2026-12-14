@@ -6,6 +6,9 @@ require_once __DIR__ . '/includes/layout.php';
 $user = current_user();
 if (!$user) {
     $csrf = csrf_token();
+    $isDemo = db_driver() === 'json';
+    $ogUrl = 'https://gad-system-prototype-demo.vercel.app/';
+    $ogDescription = 'Sex-disaggregated records for 40 barangays, DRRM events and 25 city offices. Every module runs on fictional sample data.';
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,19 +16,38 @@ if (!$user) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="<?= e($csrf) ?>">
+  <meta name="theme-color" content="#e9e9e7">
   <title>Sign In — <?= e(APP_NAME) ?></title>
+  <?php if ($isDemo): ?>
+  <meta name="description" content="<?= e($ogDescription) ?>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Legazpi GAD Data Repository">
+  <meta property="og:title" content="Legazpi GAD Data Repository — demo">
+  <meta property="og:description" content="<?= e($ogDescription) ?>">
+  <meta property="og:url" content="<?= e($ogUrl) ?>">
+  <meta property="og:image" content="<?= e($ogUrl) ?>assets/img/og-demo.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The City of Legazpi GAD seal on a soft grey ground">
+  <meta name="twitter:card" content="summary_large_image">
+  <?php endif; ?>
+  <link rel="preload" href="assets/fonts/Outfit-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="login-body">
   <div class="login-shell">
     <section class="login-hero">
-      <div class="hero-badge">City Government of Legazpi</div>
-      <h1>Online Gender and Development (GAD) Data Repository &amp; Reporting System</h1>
+      <div class="hero-badge">
+        <img src="<?= e(APP_LOGO_PATH) ?>" alt="" class="brand-seal">
+        <span>City of Legazpi · GAD Data Repository</span>
+      </div>
+      <h1>Gender and Development data, in one place.</h1>
       <p class="hero-lead">
-        Centralized web-based repository for standardized sex-disaggregated data collection
-        (<strong>Male</strong>, <strong>Female</strong>, and <strong>Non-Binary</strong>),
-        interactive analytics, DRRM situational tracking, and Internal Office staffing reports.
+        Sex-disaggregated records for 40 barangays, DRRM events and 25 city offices.
       </p>
+      <?php if ($isDemo): ?>
+        <span class="hero-chip">Demo · sample data</span>
+      <?php endif; ?>
       <div class="hero-highlights">
         <div class="hero-item">
           <strong>40 Barangays</strong>
@@ -48,12 +70,11 @@ if (!$user) {
     <section class="login-card">
       <div class="login-card-header">
         <img src="<?= e(APP_LOGO_PATH) ?>" alt="Legazpi City GAD Seal" class="brand-seal lg">
-        <h2>Authorized Access Sign In</h2>
-        <p>Sign in with your GAD Office role credentials</p>
+        <h2>Sign in</h2>
+        <p>Use your GAD Office account</p>
       </div>
 
       <form id="loginForm" class="stack-form" novalidate>
-        <div id="loginError" class="alert alert-danger hidden" role="alert"></div>
         <div class="form-group">
           <label for="username">Username</label>
           <input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter username">
@@ -62,11 +83,12 @@ if (!$user) {
           <label for="password">Password</label>
           <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter password">
         </div>
+        <div id="loginError" class="alert alert-danger hidden" role="alert"></div>
         <button type="submit" id="loginSubmit" class="btn btn-primary btn-block">Sign In to Repository</button>
       </form>
 
-      <div class="demo-credentials">
-        <div class="demo-title">Prototype Demo Accounts (Click to Fill)</div>
+      <details class="demo-credentials"<?= $isDemo ? ' open' : '' ?>>
+        <summary class="demo-title">Demo accounts (click to fill)</summary>
         <div class="demo-grid">
           <button type="button" class="demo-btn" data-user="admin" data-pass="LegazpiGAD@2026">
             <strong>Admin (OIC)</strong>
@@ -81,7 +103,7 @@ if (!$user) {
             <span>viewer / ViewerGAD@2026</span>
           </button>
         </div>
-      </div>
+      </details>
     </section>
   </div>
   <script src="assets/js/app.js"></script>

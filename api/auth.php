@@ -53,7 +53,11 @@ if ($method === 'POST') {
         $user = $stmt->fetch();
 
         if (!$user || !password_verify($password, $user['password_hash'])) {
-            log_audit('LOGIN_FAILED', 'auth', 'Failed login attempt for username: ' . $username, ['id' => null, 'username' => $username]);
+            if (db_driver() === 'json') {
+                log_audit('LOGIN_FAILED', 'auth', 'Failed login attempt: username withheld on the public demo', ['id' => null]);
+            } else {
+                log_audit('LOGIN_FAILED', 'auth', 'Failed login attempt for username: ' . $username, ['id' => null, 'username' => $username]);
+            }
             json_error('Invalid username or password.', 401);
         }
 

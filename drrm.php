@@ -23,7 +23,7 @@ render_layout_start('DRRM Module — Disaster Risk Reduction & Management', 'drr
 </section>
 
 <!-- Event Selector & Details -->
-<section class="card">
+<section class="card card-dark">
   <div class="card-header">
     <div>
       <h3>Active Disaster / Hazard Event</h3>
