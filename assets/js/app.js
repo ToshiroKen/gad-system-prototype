@@ -120,6 +120,7 @@ const NARROW_CHART_PX = 480;
 function renderStackedBarChart(containerId, items) {
   const el = document.getElementById(containerId);
   if (!el) return;
+  if (el.dataset.summaryTarget) renderSexSummary(el.dataset.summaryTarget, items || []);
   if (!items || items.length === 0) {
     el.innerHTML = '<div class="empty-cell">No data available for chart.</div>';
     return;
@@ -178,6 +179,40 @@ function renderStackedBarChart(containerId, items) {
       <span class="legend-item"><span class="legend-swatch" style="background:${SEX_COLORS.nb}"></span>Non-Binary</span>
     </div>`;
   el.innerHTML = svg;
+}
+
+/**
+ * Compact sex split (share bar + figures) summed from the same items a stacked chart was drawn from.
+ */
+function renderSexSummary(containerId, items) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const sum = (key) => items.reduce((acc, item) => acc + (Number(item[key]) || 0), 0);
+  const m = sum('male');
+  const f = sum('female');
+  const n = sum('nb');
+  const total = m + f + n;
+  if (total <= 0) {
+    el.innerHTML = '<div class="empty-cell">No counts recorded yet.</div>';
+    return;
+  }
+
+  const pct = (v) => `${((v / total) * 100).toFixed(1)}%`;
+  const segs = [
+    { label: 'Male', val: m, color: SEX_COLORS.male, cls: '' },
+    { label: 'Female', val: f, color: SEX_COLORS.female, cls: '' },
+    { label: 'Non-Binary', val: n, color: SEX_COLORS.nb, cls: ' share-seg-nb' }
+  ];
+  const aria = segs.map(s => `${s.label} ${pct(s.val)}`).join(', ');
+
+  el.innerHTML = `
+    <div class="share-bar" role="img" aria-label="${escapeHtml(aria)}">
+      ${segs.filter(s => s.val > 0).map(s => `<span class="share-seg${s.cls}" style="flex-grow:${s.val};background:${s.color}" title="${escapeHtml(`${s.label}: ${fmtNum(s.val)} (${pct(s.val)})`)}"></span>`).join('')}
+    </div>
+    <div class="mini-stats mini-stats-quad">
+      ${segs.map(s => `<div><span>${s.label}</span><strong>${fmtNum(s.val)}</strong><small>${pct(s.val)}</small></div>`).join('')}
+      <div><span>Top 10 Total</span><strong>${fmtNum(total)}</strong><small>across ${fmtNum(items.length)} barangays</small></div>
+    </div>`;
 }
 
 /**

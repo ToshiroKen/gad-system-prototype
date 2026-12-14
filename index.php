@@ -218,17 +218,28 @@ render_layout_start('Executive GAD Dashboard', 'dashboard', $user);
 </section>
 
 <!-- Top Barangays + Separate Module Highlights -->
-<section class="grid-2 grid-hug">
-  <article class="card">
-    <div class="card-header">
-      <div>
-        <h3>Top 10 Barangays by Population Profile</h3>
-        <p class="card-sub">Category 06 — Total Population disaggregated by sex</p>
+<section class="grid-2">
+  <div class="stack-cards">
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3>Top 10 Barangays by Population Profile</h3>
+          <p class="card-sub">Category 06 — Total Population disaggregated by sex</p>
+        </div>
+        <a href="repository.php?category=06" class="link-btn">View All &rarr;</a>
       </div>
-      <a href="repository.php?category=06" class="link-btn">View All &rarr;</a>
-    </div>
-    <div id="topBarangaysChart" class="chart-box"></div>
-  </article>
+      <div id="topBarangaysChart" class="chart-box" data-summary-target="topBarangaysSummary"></div>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3>Top 10 Sex Split</h3>
+        </div>
+      </div>
+      <div id="topBarangaysSummary" class="sex-summary"></div>
+    </article>
+  </div>
 
   <div class="stack-cards">
     <article class="card highlight-drrm">
