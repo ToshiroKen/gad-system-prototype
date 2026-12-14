@@ -114,7 +114,7 @@ Outfit, self-hosted as a variable woff2 (SIL OFL 1.1, `assets/fonts/OFL.txt`), w
 
 ## Layout
 
-Full width. A 272px labelled sidebar from 900px up (raised white row for the current page, `data-nav` on every link); below 900px the same sidebar is a glass slide-out drawer with a scrim, closed by a tap outside or Escape. The top bar holds the page title and the chips: the data driver, the "Sample data — changes may reset" chip on the JSON demo, and the date. Cards in a row share one height; tables scroll inside their card. The spacing base is 4px.
+Full width. A 272px labelled sidebar from 900px up (raised white row for the current page, `data-nav` on every link); below 900px the same sidebar is a glass slide-out drawer with a scrim, closed by a tap outside or Escape. The top bar holds the page title and the chips: the data driver ("SQLite demo data (JSON)" or "MySQL repository"), the "Sample data — changes may reset" chip on the JSON demo only (checked on a live MySQL stack: no reset chip, nothing disabled), and the date. Cards in a row share one height; tables scroll inside their card. The spacing base is 4px.
 
 ## Elevation & Depth
 
@@ -130,7 +130,8 @@ Cards rise 8px and fade in over 520ms with a 40ms stagger; the drawer and sheets
 
 ## Components
 
-- **Buttons**: one ink pill primary per card, white pills for everything else, an ink-outline pill for destructive actions. 44px minimum height on touch. Press scales to .97.
+- **Buttons**: one ink pill primary per card, white pills for everything else, an ink-outline pill for destructive actions. 44px target on touch for nav rows, the drawer toggle and the login form; the compact filter fields (year, event, sector and role selects, search inputs) are 40px and the repository Search and Reset pills are about 38px (see Known gaps). Press scales to .97.
+- **Bar charts**: the label and value columns are sized from the card width (about 7.5px per character, capped), so labels ellipsize inside the card at 390px and the value stays whole; the full name is in the table beside or below. Nothing passes the card edge.
 - **Cards and KPI tiles**: white, 28px, light 300-weight figures; the dashboard's first tile is the olive object tile.
 - **Tables**: hairline rows inside a white card, header in ink-2 sentence case, numbers right-aligned and tabular.
 - **Toasts**: an ink pill top-right; errors carry a white "!" mark, successes a lime dot.
@@ -143,3 +144,13 @@ Cards rise 8px and fade in over 520ms with a 40ms stagger; the drawer and sheets
 - Do keep every class and id the JavaScript uses.
 - Don't put a border and a shadow on one card, use a hue for status, add a second gradient to a screen, or set a caps eyebrow over a heading.
 - Don't load fonts or images from another origin.
+
+## Known gaps
+
+Found by the final QA pass at HEAD c8ecc47 and left as they are, since QA changes no app code:
+
+- Touch targets: compact selects and search inputs at 390px are 40px high, the repository Search and Reset pills about 38px, and the DRRM "only affected" checkbox 18px. The target above is 44px.
+- The repository filter row cuts its own text at 1440px: the keyword placeholder reads "Barangay, indicato", and the category and sub-category selects read "All Categories (0" and "All Sub-Categorie".
+- The report-module select in Reports cuts "(All Modules)" at the chevron.
+- On a failed dashboard fetch the cards stay on their loading placeholders ("Loading records…") under the error toast. That is the original behaviour.
+- `reports.php` still prints the seed admin's real-looking name in the "Noted by" signature line. It is the team's markup, not part of the restyle, and it needs a decision before the public demo.
