@@ -17,7 +17,7 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
     $navItems = [
         ['id' => 'dashboard',       'href' => 'index.php',           'label' => 'Dashboard',         'badge' => '',     'roles' => ['admin', 'staff', 'viewer']],
         ['id' => 'repository',      'href' => 'repository.php',      'label' => 'GAD Repository',    'badge' => '01–09','roles' => ['admin', 'staff', 'viewer']],
-        ['id' => 'upload',          'href' => 'upload.php',          'label' => 'Excel Upload',      'badge' => 'XLSX', 'roles' => ['admin', 'staff']],
+        ['id' => 'upload',          'href' => 'upload.php',          'label' => 'Excel Upload',      'badge' => '','roles' => ['admin', 'staff']],
         ['id' => 'drrm',            'href' => 'drrm.php',            'label' => 'DRRM Module',       'badge' => '10',   'roles' => ['admin', 'staff', 'viewer']],
         ['id' => 'internal_office', 'href' => 'internal_office.php', 'label' => 'Internal Office',   'badge' => '01.1', 'roles' => ['admin', 'staff', 'viewer']],
         ['id' => 'reports',         'href' => 'reports.php',         'label' => 'Reports & Export',  'badge' => '',     'roles' => ['admin', 'staff', 'viewer']],
@@ -97,16 +97,6 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
             <p class="page-subtitle"><?= e(APP_CLIENT) ?></p>
           </div>
         </div>
-        <div class="topbar-right">
-          <span class="status-chip">
-            <span class="status-dot"></span>
-            <?= e(db_label()) ?>
-          </span>
-          <?php if (db_driver() === 'json'): ?>
-            <span class="status-chip chip-sample">Sample data — changes may reset</span>
-          <?php endif; ?>
-          <span class="date-chip"><?= e(date('M d, Y')) ?></span>
-        </div>
       </header>
 
       <main class="page-content">
@@ -121,6 +111,9 @@ function render_layout_end(array $pageScripts = []): void
       <footer class="app-footer no-print">
         <span><?= e(APP_NAME) ?> &bull; v<?= e(APP_VERSION) ?></span>
         <span>RA 10173 Data Privacy Compliant Prototype &bull; City Hall Compound, Legazpi City</span>
+        <?php if (db_driver() === 'json'): ?>
+          <span class="footer-note">Sample data for demonstration. Changes may reset.</span>
+        <?php endif; ?>
       </footer>
     </div>
   </div>

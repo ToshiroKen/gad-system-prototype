@@ -46,7 +46,7 @@ if (!$user) {
         Sex-disaggregated records for 40 barangays, DRRM events and 25 city offices.
       </p>
       <?php if ($isDemo): ?>
-        <span class="hero-chip">Demo · sample data</span>
+        <p class="hero-note">Demo · sample data</p>
       <?php endif; ?>
       <div class="hero-highlights">
         <div class="hero-item">
@@ -155,7 +155,6 @@ render_layout_start('Executive GAD Dashboard', 'dashboard', $user);
 
 <section class="toolbar-card no-print">
   <div class="toolbar-left">
-    <span class="pill-info">Consolidated Sex-Disaggregated Overview</span>
     <span class="muted-text">Includes Barangay Repository (01–09), DRRM Module (10), &amp; Internal Office (01.1)</span>
   </div>
   <div class="toolbar-right">
