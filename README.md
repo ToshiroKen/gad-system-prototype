@@ -67,6 +67,8 @@ To regenerate the sample data, run `php tools/generate_sample_data.php`. The out
 Nothing changes. MySQL stays the default everywhere except Vercel, so Option A (Docker) and Option B (XAMPP / Laragon / local PHP + MySQL) work exactly as before. The Docker stack also sets `GAD_DATA_DRIVER: mysql` in `docker-compose.yml`. To force MySQL anywhere, set `GAD_DATA_DRIVER=mysql`. The related variables (`GAD_DATA_DRIVER`, `GAD_SESSION_DRIVER`, `GAD_SESSION_SECRET`, `GAD_JSON_DB_PATH`) are listed in `.env.example`.
 
 ## Deploy the demo to Vercel
+Live demo: https://gad-system-prototype-demo.vercel.app (sample data, changes may reset; accounts are in "Demo Accounts" below).
+
 The demo runs on the community runtime `vercel-php@0.8.0` (PHP 8.4). `vercel.json` sends every path except `/assets/*` to one function, `api/vercel.php`, which looks the path up in a fixed list of pages and APIs and answers 404 for everything else. Source files, `data/*.json`, `config/` and `includes/` are never served directly. `.vercelignore` keeps the MySQL files, tests, tools and docs out of the upload.
 
 1. Set the session secret once per Vercel environment. Use at least 32 random characters, for example the output of `openssl rand -hex 32`:
