@@ -21,9 +21,15 @@ const EXPECTED_COUNTS = [
     'gad_subcategories' => 82,
 ];
 
+/** Work directory to delete before exiting; exit() skips finally blocks. */
+$GLOBALS['check_work_dir'] = null;
+
 function fail(string $check): never
 {
     fwrite(STDOUT, "FAIL {$check}\n");
+    if (is_string($GLOBALS['check_work_dir'])) {
+        remove_tree($GLOBALS['check_work_dir']);
+    }
     exit(1);
 }
 
@@ -95,6 +101,7 @@ $work = sys_get_temp_dir() . '/check-json-db-' . bin2hex(random_bytes(6));
 if (!mkdir($work, 0700, true)) {
     fail("cannot create {$work}");
 }
+$GLOBALS['check_work_dir'] = $work;
 $dbPath = $work . '/check.sqlite';
 putenv('GAD_JSON_DATA_DIR=' . $dataDir);
 putenv('GAD_JSON_DB_PATH=' . $dbPath);
