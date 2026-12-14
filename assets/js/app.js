@@ -112,6 +112,28 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 const NARROW_CHART_PX = 480;
+const WIDE_CHART_FALLBACK_PX = 500;
+const WIDE_LABEL_MAX_SHARE = 0.4;
+const WIDE_LABEL_MIN_PX = 96;
+const LABEL_CHAR_PX = 7.5;
+const LABEL_FONT_PX = 12;
+const LABEL_PAD_PX = 12;
+
+let labelMeasureCtx = null;
+
+function measureLabelPx(text, fontFamily) {
+  if (!labelMeasureCtx) labelMeasureCtx = document.createElement('canvas').getContext('2d');
+  labelMeasureCtx.font = `${LABEL_FONT_PX}px ${fontFamily}`;
+  return labelMeasureCtx.measureText(text).width;
+}
+
+/** Trims a label to maxPx of rendered width, ending in an ellipsis only when it does not fit whole. */
+function fitLabelPx(text, maxPx, fontFamily) {
+  if (measureLabelPx(text, fontFamily) <= maxPx) return text;
+  let end = text.length - 1;
+  while (end > 1 && measureLabelPx(text.slice(0, end) + '…', fontFamily) > maxPx) end--;
+  return text.slice(0, end) + '…';
+}
 
 /**
  * Pure-SVG Horizontal Stacked Bar Chart
@@ -131,10 +153,13 @@ function renderStackedBarChart(containerId, items) {
   const containerW = el.clientWidth;
   const narrow = containerW > 0 && containerW < NARROW_CHART_PX;
   const valW = narrow ? 44 : 70;
-  const labelW = narrow ? Math.round(containerW * 0.34) : 175;
-  const barAreaW = narrow ? containerW - labelW - valW - 4 : 255;
-  const width = narrow ? containerW : labelW + barAreaW + valW;
-  const maxLabelChars = narrow ? Math.max(6, Math.floor((labelW - 6) / 7.5)) : 26;
+  const width = containerW > 0 ? containerW : WIDE_CHART_FALLBACK_PX;
+  const fontFamily = getComputedStyle(el).fontFamily;
+  const longestLabelPx = narrow ? 0 : Math.max(...items.map(i => measureLabelPx(String(i.label), fontFamily)));
+  const wideLabelW = Math.round(Math.min(width * WIDE_LABEL_MAX_SHARE, Math.max(WIDE_LABEL_MIN_PX, longestLabelPx + LABEL_PAD_PX)));
+  const labelW = narrow ? Math.round(containerW * 0.34) : wideLabelW;
+  const barAreaW = narrow ? containerW - labelW - valW - 4 : width - labelW - valW;
+  const maxLabelChars = Math.max(6, Math.floor((labelW - 6) / LABEL_CHAR_PX));
   const height = items.length * rowH + 10;
   const ink = cssVar('--ink', '#152230');
   const inkTotal = cssVar('--ink', '#0f3d5e');
@@ -152,7 +177,9 @@ function renderStackedBarChart(containerId, items) {
     const fW = (f / maxTotal) * barAreaW;
     const nW = (n / maxTotal) * barAreaW;
 
-    const shortLabel = item.label.length > maxLabelChars ? item.label.slice(0, maxLabelChars - 1) + '…' : item.label;
+    const shortLabel = narrow
+      ? (item.label.length > maxLabelChars ? item.label.slice(0, maxLabelChars - 1) + '…' : item.label)
+      : fitLabelPx(String(item.label), labelW - LABEL_PAD_PX, fontFamily);
     svg += `<text x="0" y="${y + 15}" font-size="12" fill="${ink}">${escapeHtml(shortLabel)}</text>`;
     svg += `<rect x="${labelW}" y="${y + 3}" width="${barAreaW}" height="16" rx="3" fill="${track}"/>`;
 
