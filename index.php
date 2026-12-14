@@ -218,7 +218,7 @@ render_layout_start('Executive GAD Dashboard', 'dashboard', $user);
 </section>
 
 <!-- Top Barangays + Separate Module Highlights -->
-<section class="grid-2">
+<section class="grid-2 grid-hug">
   <article class="card">
     <div class="card-header">
       <div>
