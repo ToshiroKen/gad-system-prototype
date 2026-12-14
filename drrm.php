@@ -10,8 +10,7 @@ render_layout_start('DRRM Module — Disaster Risk Reduction & Management', 'drr
 
 <section class="toolbar-card no-print">
   <div class="toolbar-left">
-    <span class="pill-info badge-drrm">Separate Module: Category 10 (CDRRMO / CSWDO)</span>
-    <span class="muted-text">Sex- &amp; Age-Disaggregated Evacuation (SADD) and Relief Aid by Household Head Sex</span>
+    <span class="muted-text">Category 10 · CDRRMO / CSWDO. Sex- &amp; Age-Disaggregated Evacuation (SADD) and Relief Aid by Household Head Sex</span>
   </div>
   <div class="toolbar-right">
     <?php if ($canEdit): ?>
@@ -64,7 +63,6 @@ render_layout_start('DRRM Module — Disaster Risk Reduction & Management', 'drr
 </section>
 
 <!-- Indicator Breakdown Chart & Table -->
-<section class="grid-2 grid-hug">
   <article class="card">
     <div class="card-header">
       <div>
@@ -99,7 +97,6 @@ render_layout_start('DRRM Module — Disaster Risk Reduction & Management', 'drr
       </table>
     </div>
   </article>
-</section>
 
 <!-- Barangay-by-Barangay SADD Matrix -->
 <section class="card">

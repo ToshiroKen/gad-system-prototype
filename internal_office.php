@@ -10,8 +10,7 @@ render_layout_start('Internal Office Module — City Hall Personnel Complement',
 
 <section class="toolbar-card no-print">
   <div class="toolbar-left">
-    <span class="pill-info badge-internal">Separate Module: Template 01.1 (CHRMO / City Departments)</span>
-    <span class="muted-text">Sex-Disaggregated Workforce Complement Across All 25 Legazpi City Government Offices</span>
+    <span class="muted-text">Template 01.1 · CHRMO / City Departments. Sex-Disaggregated Workforce Complement Across All 25 Legazpi City Government Offices</span>
   </div>
   <div class="toolbar-right">
     <select id="ioYearSelect" class="form-control compact" aria-label="Calendar Year">
