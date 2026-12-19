@@ -64,14 +64,20 @@ test('staff: edits a department staffing complement', async ({ page }) => {
   const errors = trackErrors(page);
   await signIn(page, 'staff');
   await page.goto('/internal_office.php');
-  const row = page.locator('#ioTableBody tr').first();
+  await expect(page.locator('#ioTableBody tr').first().getByRole('button', { name: 'Edit' })).toBeVisible();
+  // Pin the department by name: the table can re-sort after a save.
+  const deptName = (await page.locator('#ioTableBody tr').first().locator('td').nth(1).locator('strong').innerText()).trim();
+  const row = page.locator('#ioTableBody tr').filter({ hasText: deptName }).first();
   await row.getByRole('button', { name: 'Edit' }).click();
   await expect(page.locator('#ioEditModal')).toBeVisible();
   const before = Number(await page.locator('#f_jo_female').inputValue());
   await page.locator('#f_jo_female').fill(String(before + 1));
+  // The table reloads after the save; wait for that GET so the next Edit reads fresh data.
+  const reloaded = page.waitForResponse((r) => r.url().includes('api/internal_office.php') && r.request().method() === 'GET');
   await page.locator('#ioEditForm button[type="submit"]').click();
   await expectToast(page, /saved|updated|staffing/i);
   await expect(page.locator('#ioEditModal')).toBeHidden();
+  await reloaded;
 
   await row.getByRole('button', { name: 'Edit' }).click();
   await expect(page.locator('#f_jo_female')).toHaveValue(String(before + 1));

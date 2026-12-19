@@ -34,9 +34,11 @@ test.describe('sign in and out', () => {
     await expect(page.locator('#logoutBtn')).toHaveCount(0);
   });
 
-  test('API calls without a session are refused (401)', async ({ request }) => {
-    const res = await request.get('/api/records.php');
-    expect(res.status()).toBe(401);
+  // Sent from the browser (not a bare HTTP client) so the hosted run passes Vercel's checkpoint.
+  test('API calls without a session are refused (401)', async ({ page }) => {
+    await page.goto('/');
+    expect((await api(page, 'api/records.php')).status).toBe(401);
+    expect((await api(page, 'api/users.php')).status).toBe(401);
   });
 });
 
