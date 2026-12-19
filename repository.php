@@ -27,6 +27,7 @@ render_layout_start('Central GAD Data Repository', 'repository', $user);
       <label for="filterSearch">Keyword Search</label>
       <input type="search" id="filterSearch" placeholder="Barangay, indicator, group...">
     </div>
+    <div class="filter-rail">
     <div class="form-group">
       <label for="filterCategory">Category</label>
       <select id="filterCategory">
@@ -56,6 +57,7 @@ render_layout_start('Central GAD Data Repository', 'repository', $user);
     <div class="form-group filter-actions">
       <button type="submit" class="btn btn-primary btn-sm">Search</button>
       <button type="button" id="resetFilterBtn" class="btn btn-outline btn-sm">Reset</button>
+    </div>
     </div>
   </form>
 

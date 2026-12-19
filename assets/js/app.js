@@ -81,30 +81,123 @@ async function apiFetch(url, options = {}) {
   return data;
 }
 
-// Sidebar mobile toggle & logout
-document.addEventListener('DOMContentLoaded', () => {
-  const toggle = document.getElementById('sidebarToggle');
-  const sidebar = document.getElementById('appSidebar');
-  if (toggle && sidebar) {
-    const setDrawer = (open) => {
-      sidebar.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-    };
-    toggle.addEventListener('click', () => setDrawer(!sidebar.classList.contains('open')));
-    // The drawer closes on a tap outside it and on Escape.
-    document.addEventListener('click', (e) => {
-      if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
-        setDrawer(false);
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sidebar.classList.contains('open')) setDrawer(false);
-    });
-  }
+// Phone shell (below 900px): More sheet and a detail sheet for table rows. Sign out from either button.
+const PHONE_QUERY = window.matchMedia('(max-width: 899.98px)');
 
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
+/** Opens a .modal-backdrop as a sheet; tap on the scrim or Escape closes it and focus returns to the opener. */
+function openSheet(sheet, opener) {
+  sheet.classList.remove('hidden');
+  if (opener) opener.setAttribute('aria-expanded', 'true');
+  const close = () => {
+    sheet.classList.add('hidden');
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus({ preventScroll: true }); }
+    sheet.removeEventListener('click', onClick);
+    document.removeEventListener('keydown', onKey);
+  };
+  const onClick = (e) => {
+    if (e.target === sheet || e.target.closest('[data-sheet-close]') || e.target.closest('.sheet-actions button, .sheet-actions a')) close();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  sheet.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  const first = sheet.querySelector('a, button, select, input');
+  if (first) first.focus({ preventScroll: true });
+  return close;
+}
+
+/** Builds the row sheet from the table head labels and the row's cells; the row's own buttons become the sheet actions. */
+function openRowSheet(tr) {
+  const table = tr.closest('table');
+  const labels = [...table.querySelectorAll('thead th')].map((th) => th.textContent.replace(/\s+/g, ' ').trim());
+  const cells = [...tr.children];
+  let sheet = document.getElementById('rowSheet');
+  if (!sheet) {
+    sheet = document.createElement('div');
+    sheet.id = 'rowSheet';
+    sheet.className = 'modal-backdrop row-sheet hidden no-print';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    document.body.appendChild(sheet);
+  }
+  const titleCell = tr.querySelector('.m-title') || cells[0];
+  const rows = cells.map((td, i) => {
+    if (td.classList.contains('actions-col') || td === titleCell) return '';
+    const select = td.querySelector('select');
+    const parts = select ? [select.options[select.selectedIndex]?.text ?? ''] : [...td.childNodes].map((n) => n.textContent);
+    const text = parts.map((p) => p.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
+    if (!text) return '';
+    return `<div class="sheet-kv"><span>${escapeHtml(labels[i] || '')}</span><strong>${escapeHtml(text)}</strong></div>`;
+  }).join('');
+  const actions = tr.querySelector('.actions-col');
+  sheet.setAttribute('aria-label', titleCell.textContent.trim());
+  sheet.innerHTML = `
+    <div class="modal-card">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="modal-header"><h3>${escapeHtml(titleCell.textContent.replace(/\s+/g, ' ').trim())}</h3>
+        <button type="button" class="icon-btn" data-sheet-close aria-label="Close">&times;</button></div>
+      <div class="sheet-rows">${rows}</div>
+      ${actions && actions.innerHTML.trim() ? `<div class="sheet-actions">${actions.innerHTML}</div>` : ''}
+    </div>`;
+  openSheet(sheet, tr);
+}
+
+/**
+ * Which cells a table row shows as a phone list row (1-based columns; -1 = last cell).
+ * title: the row's name; subs: detail lines under it; value: the figure on the right.
+ */
+const PHONE_ROWS = {
+  recentUploadsBody: { title: 1, subs: [2, 6], value: 5 },
+  repoTableBody: { title: 2, subs: [4, 1], value: 8 },
+  validationErrorsBody: { title: 3, subs: [1, 2], value: 0 },
+  validationPreviewBody: { title: 1, subs: [2, 3, 4], value: 5 },
+  uploadHistoryBody: { title: 2, subs: [3, 9], value: 7 },
+  drrmIndicatorTotalsBody: { title: 1, subs: [2, 3, 4], value: 5 },
+  drrmMatrixBody: { title: 1, subs: [2, 4], value: 3 },
+  ioTableBody: { title: 2, subs: [8], value: 9 },
+  usersTableBody: { title: 1, subs: [2], value: 4 },
+  auditLogsBody: { title: 3, subs: [5, 1], value: 2 },
+};
+const PHONE_ROWS_DEFAULT = { title: 1, subs: [2], value: -1 };
+
+function tagPhoneRows(tbody) {
+  const cfg = PHONE_ROWS[tbody.id] || PHONE_ROWS_DEFAULT;
+  const heads = [...tbody.closest('table').querySelectorAll('thead th')].map((th) => th.textContent.replace(/\s+/g, ' ').trim());
+  tbody.querySelectorAll(':scope > tr').forEach((tr) => {
+    const cells = [...tr.children];
+    if (cells.length < 2) return;
+    const at = (n) => cells[n < 0 ? cells.length + n : n - 1];
+    at(cfg.title)?.classList.add('m-title');
+    cfg.subs.forEach((n) => {
+      const td = at(n);
+      if (!td) return;
+      td.classList.add('m-sub');
+      if (td.classList.contains('num')) td.dataset.label = heads[cells.indexOf(td)] || '';
+    });
+    if (cfg.value) at(cfg.value)?.classList.add('m-value');
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.page-content .data-table tbody').forEach((tbody) => {
+    if (tbody.id === 'drrmModalRows') return;
+    tagPhoneRows(tbody);
+    new MutationObserver(() => tagPhoneRows(tbody)).observe(tbody, { childList: true });
+  });
+
+  const moreTab = document.getElementById('moreTab');
+  const moreSheet = document.getElementById('moreSheet');
+  if (moreTab && moreSheet) moreTab.addEventListener('click', () => openSheet(moreSheet, moreTab));
+
+  // A tap on a list row (not on a control inside it) opens its detail sheet.
+  document.addEventListener('click', (e) => {
+    if (!PHONE_QUERY.matches) return;
+    const tr = e.target.closest('.page-content .data-table tbody tr');
+    if (!tr || tr.closest('#drrmModalRows') || tr.querySelector('.empty-cell') || e.target.closest('button, a, input, select, label')) return;
+    openRowSheet(tr);
+  });
+
+  document.querySelectorAll('[data-logout]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
       try {
         await apiFetch('api/auth.php', {
           method: 'POST',
@@ -113,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (_) {}
       window.location.href = 'index.php';
     });
-  }
+  });
 });
 
 const NARROW_CHART_PX = 480;

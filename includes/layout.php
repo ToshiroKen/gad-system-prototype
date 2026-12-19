@@ -33,6 +33,23 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
         'reports'         => '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 14h8M8 17h5"/>',
         'admin'           => '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     ];
+
+    // Phone shell: four labelled tabs, the rest of the role's pages behind More.
+    $tabLabels = ['dashboard' => 'Home', 'repository' => 'Records', 'drrm' => 'DRRM', 'reports' => 'Reports'];
+    $phoneTitles = ['dashboard' => 'Dashboard', 'repository' => 'GAD Repository', 'upload' => 'Excel Upload', 'drrm' => 'DRRM',
+        'internal_office' => 'Internal Office', 'reports' => 'Reports', 'admin' => 'Admin'];
+    $allowed = array_values(array_filter($navItems, static fn (array $i): bool => in_array($user['role'], $i['roles'], true)));
+    $tabItems = [];
+    $moreItems = [];
+    foreach ($allowed as $item) {
+        if (isset($tabLabels[$item['id']])) {
+            $tabItems[] = $item + ['tab' => $tabLabels[$item['id']]];
+        } else {
+            $moreItems[] = $item;
+        }
+    }
+    $moreActive = in_array($activeNav, array_column($moreItems, 'id'), true);
+    $phoneTitle = $phoneTitles[$activeNav] ?? $title;
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -84,20 +101,61 @@ function render_layout_start(string $title, string $activeNav, array $user): voi
             <div class="user-role-pill role-<?= e($user['role']) ?>"><?= e($roleLabel) ?></div>
           </div>
         </div>
-        <button type="button" id="logoutBtn" class="btn btn-outline-light btn-sm btn-block">Sign Out</button>
+        <button type="button" id="logoutBtn" data-logout class="btn btn-outline-light btn-sm btn-block">Sign Out</button>
       </div>
     </aside>
 
     <div class="main-area">
-      <header class="topbar no-print">
+      <header class="topbar no-print<?= $activeNav === 'dashboard' ? ' is-home' : '' ?>">
         <div class="topbar-left">
-          <button type="button" id="sidebarToggle" class="icon-btn mobile-only" aria-label="Toggle menu" aria-controls="appSidebar" aria-expanded="false">&#9776;</button>
-          <div>
+          <?php if ($activeNav === 'dashboard'): ?>
+            <div class="phone-greeting mobile-only">
+              <span class="user-avatar" aria-hidden="true"><?= e(strtoupper(substr($user['full_name'], 0, 1))) ?></span>
+              <span><small>Welcome back</small><strong><?= e($user['full_name']) ?></strong></span>
+            </div>
+          <?php else: ?>
+            <a href="index.php" class="icon-btn phone-back mobile-only" aria-label="Back to the dashboard"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+            <span class="phone-title mobile-only" aria-hidden="true"><?= e($phoneTitle) ?></span>
+          <?php endif; ?>
+          <div class="topbar-titles">
             <h1 class="page-heading"><?= e($title) ?></h1>
             <p class="page-subtitle"><?= e(APP_CLIENT) ?></p>
           </div>
         </div>
       </header>
+
+      <nav class="tabbar no-print" aria-label="Main navigation (phone)">
+        <?php foreach ($tabItems as $item): ?>
+          <a href="<?= e($item['href']) ?>" class="tab<?= $activeNav === $item['id'] ? ' active' : '' ?>"<?= $activeNav === $item['id'] ? ' aria-current="page"' : '' ?>>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $navIcons[$item['id']] ?></svg>
+            <span><?= e($item['tab']) ?></span>
+          </a>
+        <?php endforeach; ?>
+        <button type="button" class="tab<?= $moreActive ? ' active' : '' ?>" id="moreTab" aria-haspopup="dialog" aria-controls="moreSheet" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          <span>More</span>
+        </button>
+      </nav>
+      <div class="modal-backdrop more-backdrop hidden no-print" id="moreSheet" role="dialog" aria-modal="true" aria-label="More pages and account">
+        <div class="modal-card more-card">
+          <nav class="more-list" aria-label="More pages">
+            <?php foreach ($moreItems as $item): ?>
+              <a href="<?= e($item['href']) ?>" class="more-link<?= $activeNav === $item['id'] ? ' active' : '' ?>">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $navIcons[$item['id']] ?></svg>
+                <span><?= e($item['label']) ?></span>
+              </a>
+            <?php endforeach; ?>
+          </nav>
+          <div class="user-card more-user">
+            <div class="user-avatar"><?= e(strtoupper(substr($user['full_name'], 0, 1))) ?></div>
+            <div class="user-meta">
+              <div class="user-name"><?= e($user['full_name']) ?></div>
+              <div class="user-role-pill"><?= e($roleLabel) ?></div>
+            </div>
+          </div>
+          <button type="button" data-logout class="btn btn-outline btn-block">Sign Out</button>
+        </div>
+      </div>
 
       <main class="page-content">
         <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>

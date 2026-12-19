@@ -1026,3 +1026,209 @@ html:has(.modal-backdrop:not(.hidden)) { overflow: hidden; }
 @media (min-width: 900px) and (prefers-reduced-transparency: reduce) {
   .sidebar { background: transparent; }
 }
+
+/* ============================================================================
+   Phone shell (below the 900px desktop shell, screen only): labelled tab bar instead
+   of the sidebar, a back button + centred title per page, tables as list rows with a
+   detail sheet, figures as one list, filters and tiles as rails. The desktop layout
+   and the print layout never read these rules.
+   ============================================================================ */
+.tabbar, .row-sheet, .more-backdrop { display: none; }
+/* Groups the repository's select filters so phones can scroll them as one rail; on wider screens it is not a box. */
+.filter-rail { display: contents; }
+
+@media screen and (max-width: 899.98px) {
+  .sidebar { display: none; }
+  .main-area { padding: max(10px, env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom)); }
+
+  /* header: back + centred title, or the greeting on Home */
+  .topbar { display: block; padding: 0 0 6px; }
+  .topbar-left { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+  .topbar-titles { grid-column: 1 / -1; text-align: center; }
+  .topbar-titles .page-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar-titles .page-subtitle { display: none; }
+  .phone-title { grid-column: 2; text-align: center; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .phone-back { background: rgba(255, 255, 255, 0.75); }
+  .phone-back:hover { text-decoration: none; }
+  .topbar.is-home .topbar-left { display: block; }
+  .phone-greeting { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+  .phone-greeting small { display: block; font-size: 12px; color: var(--ink-3); }
+  .phone-greeting strong { display: block; font-size: 15px; font-weight: 500; line-height: 1.2; }
+  .page-content { gap: 14px; padding-top: 4px; }
+  .app-footer { padding-bottom: 0; font-size: 12px; }
+
+  /* labelled tab bar */
+  .tabbar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 1400;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    height: 68px;
+    padding: 0 4px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.84);
+    -webkit-backdrop-filter: var(--blur-glass);
+    backdrop-filter: var(--blur-glass);
+    box-shadow: 0 20px 40px -20px rgba(20, 24, 28, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms var(--ease), transform 150ms var(--ease);
+  }
+  .tab:hover { text-decoration: none; }
+  .tab:active { transform: scale(0.95); }
+  .tab svg { width: 22px; height: 22px; }
+  .tab.active { color: var(--ink); font-weight: 500; }
+  .tab.active span::after { content: ""; display: block; width: 5px; height: 5px; margin: 2px auto 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--ink); }
+
+  /* More sheet, row detail sheet */
+  .more-backdrop:not(.hidden), .row-sheet:not(.hidden) { display: flex; }
+  .more-card { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .more-list { display: flex; flex-direction: column; margin-bottom: 14px; }
+  .more-link { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 6px; border-bottom: 1px solid var(--hair); font-size: 16px; }
+  .more-link:hover { text-decoration: none; }
+  .more-link svg { width: 20px; height: 20px; color: var(--ink-2); }
+  .more-link.active { font-weight: 500; }
+  .more-user { margin: 6px 0 12px; }
+  .sheet-grab { width: 40px; height: 5px; margin: -10px auto 14px; border-radius: 9px; background: var(--hair); }
+  .row-sheet .modal-header h3 { font-size: 19px; overflow-wrap: anywhere; }
+  .sheet-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; min-height: 44px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: 14px; }
+  .sheet-kv span { flex: none; max-width: 45%; color: var(--ink-2); }
+  .sheet-kv strong { font-weight: 400; text-align: right; overflow-wrap: anywhere; }
+  .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .sheet-actions .btn { flex: 1 1 140px; margin: 0 !important; }
+  .sheet-actions .lock-note { flex-basis: 100%; }
+
+  /* tables become list rows; tap a row for its sheet */
+  .table-wrap { overflow: visible; border-radius: 0; }
+  .page-content .data-table:not(.modal-card .data-table) thead { display: none; }
+  .page-content .data-table:not(.modal-card .data-table) tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    padding: 12px 26px 12px 0;
+    border-bottom: 1px solid var(--hair);
+    cursor: pointer;
+  }
+  .page-content .data-table:not(.modal-card .data-table) tbody tr:last-child { border-bottom: 0; }
+  .page-content .data-table:not(.modal-card .data-table) tbody tr::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--ink-3);
+    border-top: 1.5px solid var(--ink-3);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .page-content .data-table:not(.modal-card .data-table) tbody td { display: none; padding: 0; border: 0; }
+  #repoTableBody td.m-sub:nth-child(4) small { display: none; }
+  .page-content .data-table:not(.modal-card .data-table) tbody td.m-title { order: -1; display: block; grid-column: 1; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .page-content .data-table:not(.modal-card .data-table) td.m-title small, .page-content .data-table td.m-title br { display: none; }
+  .page-content .data-table:not(.modal-card .data-table) tbody td.m-sub { display: block; grid-column: 1; margin-top: 2px; font-size: 12px; color: var(--ink-2); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .page-content .data-table:not(.modal-card .data-table) td.m-sub[data-label]::before { content: attr(data-label) " "; }
+  .page-content .data-table:not(.modal-card .data-table) td.m-sub code { padding: 0; background: none; font-size: 12px; }
+  .page-content .data-table:not(.modal-card .data-table) tbody td.m-value { display: block; grid-column: 2; grid-row: 1 / span 4; text-align: right; font-size: 17px; font-weight: 300; white-space: nowrap; }
+  .page-content .data-table:not(.modal-card .data-table) tbody td.m-value strong { font-weight: 300; }
+  .page-content .data-table tbody tr:has(.empty-cell) { display: block; padding: 0; cursor: default; }
+  .page-content .data-table tbody tr:has(.empty-cell)::after { display: none; }
+  .page-content .data-table tbody td.empty-cell { display: block; }
+  .card .table-wrap { margin: 0 -4px; }
+
+  /* figures as one list */
+  .kpi-grid { display: block; }
+  .kpi-grid > .kpi-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    min-height: 54px;
+    padding: 10px 18px;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid var(--hair);
+  }
+  .kpi-grid > .kpi-card .kpi-label { grid-column: 1; font-size: 14px; }
+  .kpi-grid > .kpi-card .kpi-sub { grid-column: 1; margin: 0; font-size: 12px; }
+  .kpi-grid > .kpi-card .kpi-value { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: 22px; text-align: right; }
+  .kpi-grid > .kpi-card:first-child, #dashKpis > .kpi-card:nth-child(2) { border-top-left-radius: var(--r-card); border-top-right-radius: var(--r-card); }
+  .kpi-grid > .kpi-card:last-child { border-bottom: 0; border-bottom-left-radius: var(--r-card); border-bottom-right-radius: var(--r-card); box-shadow: 0 28px 56px -28px rgba(20, 24, 28, 0.22); }
+  #dashKpis > .kpi-card.accent-navy { display: flex; min-height: 0; margin-bottom: 14px; padding: 20px; border: 0; border-radius: var(--r-card); }
+  #dashKpis > .kpi-card.accent-navy .kpi-value { margin: 10px 0 6px; font-size: 46px; text-align: left; }
+  .summary-strip, .mini-stats {
+    display: block;
+    padding: 2px 16px;
+    border-radius: var(--r-tile);
+    background: var(--surface-sunk);
+  }
+  .summary-strip > div, .mini-stats > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 12px;
+    padding: 10px 0;
+    border-radius: 0;
+    background: none;
+    border-bottom: 1px solid var(--hair);
+  }
+  .summary-strip > div:last-child, .mini-stats > div:last-child { border-bottom: 0; }
+  .summary-strip strong, .mini-stats strong { font-size: 19px; }
+  .mini-stats small { flex-basis: 100%; margin-top: 0; }
+
+  /* rails instead of stacks */
+  .toolbar-right, #reportFilterForm, #repoFilterForm .filter-rail, .template-list, #dashDrrmEvents {
+    /* relative: the visually hidden labels inside must stay inside the scroller, or they widen the page */
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .toolbar-right::-webkit-scrollbar, #reportFilterForm::-webkit-scrollbar, #repoFilterForm .filter-rail::-webkit-scrollbar, .template-list::-webkit-scrollbar, #dashDrrmEvents::-webkit-scrollbar { display: none; }
+  /* toolbar: the scope line wraps under the header, the controls become one rail */
+  .toolbar-card { display: block; }
+  .toolbar-left { display: block; margin: 0 0 10px; text-align: center; }
+  .toolbar-right { display: flex; justify-content: flex-start; margin: 0 -14px; padding: 2px 14px 6px; }
+  .toolbar-right > * { flex: none; }
+  .toolbar-right .btn, .toolbar-right select { white-space: nowrap; }
+  .toolbar-right .inline-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #repoFilterForm { display: block; margin-bottom: 12px; }
+  #repoFilterForm .filter-rail { display: flex; gap: 8px; margin: 10px -18px 0; padding: 0 18px 4px; }
+  #reportFilterForm { display: flex; gap: 8px; margin: 0 -18px 12px; padding: 0 18px 4px; align-items: flex-end; }
+  #repoFilterForm .filter-rail > .form-group, #reportFilterForm > .form-group { flex: none; width: auto; }
+  #repoFilterForm .filter-rail label, #reportFilterForm label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #repoFilterForm .filter-rail select, #reportFilterForm select { width: auto; max-width: 64vw; background-color: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); }
+  #repoFilterForm .filter-actions { display: flex; flex-direction: row; }
+  #repoFilterForm .filter-actions .btn, #reportFilterForm .btn { white-space: nowrap; }
+  #reportFilterForm > .form-group.hidden { display: none; }
+  .template-list { display: flex; flex-direction: row; align-items: stretch; max-height: none; gap: 10px; margin: 0 -18px; padding: 2px 18px 6px; }
+  .template-item { flex: 0 0 236px; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+  #dashDrrmEvents { display: flex; flex-direction: row; flex: none !important; align-items: stretch; gap: 8px; margin: 0 -18px; padding: 0 18px 4px; }
+  #dashDrrmEvents > * { flex: 0 0 236px; }
+  .card-wide > .stack-form { display: flex; flex-direction: row; align-items: flex-start; overflow-x: auto; scrollbar-width: none; gap: 10px; margin: 0 -18px; padding: 0 18px 6px; }
+  .card-wide > .stack-form > .backup-box { flex: 0 0 280px; }
+
+  /* card headers keep their actions on one line under the title */
+  .card-header .btn-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .card-header .btn-row > * { flex: none; }
+}
