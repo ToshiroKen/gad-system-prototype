@@ -12,5 +12,6 @@ docs/
 tests/
 tools/
 playwright/
+e2e/
 .claude/
 .env*

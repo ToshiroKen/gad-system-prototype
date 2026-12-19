@@ -1,0 +1,12 @@
+{
+  "name": "gad-e2e",
+  "private": true,
+  "description": "Playwright end-to-end flows for the GAD prototype (local build or the hosted demo).",
+  "scripts": {
+    "test": "playwright test --workers=1",
+    "test:hosted": "E2E_BASE_URL=https://gad-system-prototype-demo.vercel.app playwright test --workers=1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
