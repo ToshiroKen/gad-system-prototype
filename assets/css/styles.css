@@ -467,6 +467,11 @@ html { scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
 .card-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
 .card-sub code { overflow-wrap: anywhere; }
 
+/* signed-in user on a page their role cannot open (HTTP 403) */
+.forbidden-card { max-width: 560px; padding: 32px; }
+.forbidden-card h2 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -0.02em; }
+.forbidden-card .card-sub { margin: 12px 0 24px; font-size: 15px; line-height: 1.5; }
+
 /* one dark work panel per page (DRRM active event) */
 .card.card-dark { background: #15181b; color: #ffffff; border-radius: 36px; box-shadow: var(--shadow-object); }
 .card-dark .card-sub { color: rgba(255, 255, 255, 0.72); }

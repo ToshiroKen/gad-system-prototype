@@ -100,7 +100,7 @@ function renderDrrmMatrix() {
         <td class="num">${cellFmt(inds['Food Pack Relief Recipients'])}</td>
         ${editable ? `
           <td class="actions-col">
-            <button type="button" class="btn btn-outline btn-sm" onclick='openDrrmBrgyModal(${JSON.stringify(b)})'>Encode</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openDrrmBrgyModal(${jsonAttr(b)})">Encode</button>
           </td>
         ` : ''}
       </tr>

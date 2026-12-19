@@ -265,7 +265,7 @@ if ($method === 'POST') {
             foreach ($colMap as $field => $cIdx) {
                 $parsed = parse_non_negative_int($cells[$cIdx] ?? 0);
                 if ($parsed === null) {
-                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($cIdx), 'message' => "Invalid non-negative integer for {$field}: '" . ($cells[$cIdx] ?? '') . "'"];
+                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($cIdx), 'message' => count_error_message($cells[$cIdx] ?? '', $field)];
                     $rowBad = true;
                 } else {
                     $rowPayload[$field] = $parsed;
@@ -411,15 +411,15 @@ if ($method === 'POST') {
                 $n = $blk['nb_col'] !== null ? parse_non_negative_int($cells[$blk['nb_col']] ?? 0) : 0;
 
                 if ($m === null) {
-                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($blk['male_col']), 'message' => "Invalid integer in '{$blk['meta']['name']}' (Male)."];
+                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($blk['male_col']), 'message' => count_error_message($cells[$blk['male_col']] ?? '', "'{$blk['meta']['name']}' (Male)")];
                     continue;
                 }
                 if ($f === null) {
-                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($blk['female_col']), 'message' => "Invalid integer in '{$blk['meta']['name']}' (Female)."];
+                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($blk['female_col']), 'message' => count_error_message($cells[$blk['female_col']] ?? '', "'{$blk['meta']['name']}' (Female)")];
                     continue;
                 }
                 if ($n === null) {
-                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($blk['nb_col']), 'message' => "Invalid integer in '{$blk['meta']['name']}' (Non-Binary)."];
+                    $errors[] = ['row' => $rIdx, 'column' => xlsx_index_to_col($blk['nb_col']), 'message' => count_error_message($cells[$blk['nb_col']] ?? '', "'{$blk['meta']['name']}' (Non-Binary)")];
                     continue;
                 }
 

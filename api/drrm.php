@@ -172,10 +172,6 @@ if ($method === 'POST') {
         $eventId = (int)($input['event_id'] ?? 0);
         $barangayId = (int)($input['barangay_id'] ?? 0);
         $indicatorName = clean_str($input['indicator_name'] ?? '', 150);
-        $male = parse_non_negative_int($input['male_count'] ?? 0);
-        $female = parse_non_negative_int($input['female_count'] ?? 0);
-        $nb = parse_non_negative_int($input['non_binary_count'] ?? 0);
-
         $validInd = null;
         foreach (get_drrm_indicators() as $ind) {
             if ($ind['name'] === $indicatorName) {
@@ -186,9 +182,11 @@ if ($method === 'POST') {
         if ($eventId <= 0 || $barangayId <= 0 || !$validInd) {
             json_error('Valid Disaster Event, Barangay, and DRRM Indicator are required.', 422);
         }
-        if ($male === null || $female === null || $nb === null) {
-            json_error('Counts must be non-negative whole numbers.', 422);
-        }
+        [$male, $female, $nb] = array_values(require_counts([
+            'Male count' => $input['male_count'] ?? 0,
+            'Female count' => $input['female_count'] ?? 0,
+            'Non-Binary count' => $input['non_binary_count'] ?? 0,
+        ]));
 
         $stmt = $pdo->prepare('
             INSERT INTO drrm_records (event_id, barangay_id, indicator_group, indicator_name, male_count, female_count, non_binary_count, encoded_by)
@@ -224,7 +222,8 @@ if ($method === 'POST') {
                 $f = parse_non_negative_int($vals['female'] ?? 0);
                 $n = parse_non_negative_int($vals['nb'] ?? 0);
                 if ($m === null || $f === null || $n === null) {
-                    throw new InvalidArgumentException("Invalid count for {$indName}");
+                    $bad = $m === null ? ['Male', $vals['male'] ?? ''] : ($f === null ? ['Female', $vals['female'] ?? ''] : ['Non-Binary', $vals['nb'] ?? '']);
+                    throw new InvalidArgumentException(count_error_message($bad[1], "{$indName} ({$bad[0]})"));
                 }
                 $stmt->execute([$eventId, $barangayId, $indMap[$indName], $indName, $m, $f, $n, $user['id']]);
             }

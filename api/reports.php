@@ -128,7 +128,8 @@ if ($type === 'internal_office') {
     foreach ($stmt->fetchAll() as $r) {
         $rows[] = [
             "{$r['cat_code']} - {$r['cat_name']}", $r['group_header'], $r['subcat'], $r['barangay'],
-            (int)$r['calendar_year'], $r['reporting_period'],
+            // A year is a label, not a count: as a string it is never shown with a thousands separator.
+            (string)$r['calendar_year'], $r['reporting_period'],
             (int)$r['male_count'], (int)$r['female_count'], (int)$r['non_binary_count'], (int)$r['total_count'],
         ];
     }

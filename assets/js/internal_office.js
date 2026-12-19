@@ -95,7 +95,7 @@ function renderIoTable() {
       <td class="num"><strong>${fmtNum(r.grand_total)}</strong></td>
       ${editable ? `
         <td class="actions-col">
-          <button type="button" class="btn btn-outline btn-sm" onclick='openIoModal(${JSON.stringify(r)})'>Edit</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openIoModal(${jsonAttr(r)})">Edit</button>
         </td>
       ` : ''}
     </tr>

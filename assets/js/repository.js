@@ -103,7 +103,7 @@ async function loadRecords(page) {
           <td class="num"><strong>${fmtNum(r.total_count)}</strong></td>
           ${editable ? `
             <td class="actions-col">
-              <button type="button" class="btn btn-outline btn-sm" onclick='openEditRecord(${JSON.stringify(r)})'>Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openEditRecord(${jsonAttr(r)})">Edit</button>
               <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteRecord(${r.id})">Del</button>
             </td>
           ` : ''}

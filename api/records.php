@@ -128,17 +128,16 @@ if ($method === 'POST') {
     $subcategoryId = (int)($input['subcategory_id'] ?? 0);
     $year = (int)($input['calendar_year'] ?? 2026);
     $period = clean_str($input['reporting_period'] ?? 'Annual', 40) ?: 'Annual';
-    $male = parse_non_negative_int($input['male_count'] ?? 0);
-    $female = parse_non_negative_int($input['female_count'] ?? 0);
-    $nb = parse_non_negative_int($input['non_binary_count'] ?? 0);
     $remarks = clean_str($input['remarks'] ?? '', 255);
 
     if ($barangayId <= 0 || $subcategoryId <= 0 || $year < 2000 || $year > 2100) {
         json_error('Please select a valid Barangay, Sub-Category, and Calendar Year.', 422);
     }
-    if ($male === null || $female === null || $nb === null) {
-        json_error('Counts must be non-negative whole numbers.', 422);
-    }
+    [$male, $female, $nb] = array_values(require_counts([
+        'Male count' => $input['male_count'] ?? 0,
+        'Female count' => $input['female_count'] ?? 0,
+        'Non-Binary count' => $input['non_binary_count'] ?? 0,
+    ]));
 
     // Check sex_mode constraint
     $subStmt = $pdo->prepare('SELECT name, sex_mode FROM gad_subcategories WHERE id = ?');

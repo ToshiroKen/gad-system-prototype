@@ -125,3 +125,22 @@ function render_layout_end(array $pageScripts = []): void
 </html>
     <?php
 }
+
+/** Full app page for a signed-in user who opened a page their role cannot use (HTTP 403 is set by the caller). */
+function render_forbidden_page(array $user): void
+{
+    $roleLabel = match ($user['role']) {
+        'admin' => 'Administrator',
+        'staff' => 'GAD Staff',
+        default => 'Viewer',
+    };
+    render_layout_start('Access denied', '', $user);
+    ?>
+        <section class="card forbidden-card" data-testid="forbidden">
+          <h2>You don't have access to this page</h2>
+          <p class="card-sub">Your account is signed in as <strong><?= e($roleLabel) ?></strong>, and this page is only open to roles with more permissions. Ask the GAD Administrator if you need access.</p>
+          <a class="btn btn-primary" href="index.php">Back to the dashboard</a>
+        </section>
+    <?php
+    render_layout_end();
+}

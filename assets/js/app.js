@@ -40,6 +40,11 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+/** JSON for an inline handler attribute: a raw ' or " in a name (e.g. "Em's Bo.") would end the attribute. */
+function jsonAttr(value) {
+  return escapeHtml(JSON.stringify(value));
+}
+
 function fmtNum(val) {
   return Number(val || 0).toLocaleString('en-US');
 }

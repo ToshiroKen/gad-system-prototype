@@ -89,7 +89,9 @@ function require_role(array $allowedRoles, bool $isApi = true): array
             json_error('Access denied. Your role (' . $user['role'] . ') does not have permission for this action.', 403);
         }
         http_response_code(403);
-        die('Access denied: insufficient permissions.');
+        require_once __DIR__ . '/layout.php';
+        render_forbidden_page($user);
+        exit;
     }
     return $user;
 }

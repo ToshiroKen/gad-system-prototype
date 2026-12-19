@@ -62,6 +62,42 @@ function parse_non_negative_int(mixed $val): ?int
     return (int)$str;
 }
 
+/**
+ * Explains why parse_non_negative_int() refused a value, naming the field, so the user
+ * sees "cannot be negative" for -5 rather than a generic invalid-number message.
+ */
+function count_error_message(mixed $val, string $field): string
+{
+    $raw = trim((string)(is_scalar($val) ? $val : ''));
+    $shown = mb_substr($raw, 0, 20, 'UTF-8');
+    $num = str_replace([',', ' '], '', $raw);
+    if (is_numeric($num) && (float)$num < 0) {
+        return "{$field} cannot be negative (got {$shown}). Enter 0 or a positive whole number.";
+    }
+    if (is_numeric($num)) {
+        return "{$field} must be a whole number, without decimals (got {$shown}).";
+    }
+    return "{$field} must be a whole number (got '{$shown}').";
+}
+
+/**
+ * Parses each labelled raw count; ends the request with 422 and a per-field message on the first bad one.
+ * @param array<string, mixed> $labelled label => raw value
+ * @return array<string, int> label => parsed count
+ */
+function require_counts(array $labelled): array
+{
+    $out = [];
+    foreach ($labelled as $label => $raw) {
+        $v = parse_non_negative_int($raw);
+        if ($v === null) {
+            json_error(count_error_message($raw, (string)$label), 422);
+        }
+        $out[$label] = $v;
+    }
+    return $out;
+}
+
 function normalize_label(string $label): string
 {
     $s = mb_strtolower(trim($label), 'UTF-8');

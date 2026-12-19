@@ -116,7 +116,7 @@ if ($method === 'POST') {
     foreach ($fields as $f) {
         $v = parse_non_negative_int($input[$f] ?? 0);
         if ($v === null) {
-            json_error("Field {$f} must be a non-negative whole number.", 422);
+            json_error(count_error_message($input[$f] ?? '', $f), 422);
         }
         $values[$f] = $v;
     }
