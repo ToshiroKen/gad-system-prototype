@@ -1039,6 +1039,9 @@ html:has(.modal-backdrop:not(.hidden)) { overflow: hidden; }
 
 @media screen and (max-width: 899.98px) {
   .sidebar { display: none; }
+  /* sign in: the form comes first, the intro panel follows it */
+  .login-body { align-items: flex-start; padding-top: max(12px, env(safe-area-inset-top)); }
+  .login-card { order: -1; }
   .main-area { padding: max(10px, env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom)); }
 
   /* header: back + centred title, or the greeting on Home */
